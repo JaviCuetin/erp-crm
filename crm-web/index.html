@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CRM · Cuadro de mando</title>
+  <link rel="stylesheet" href="css/erp-theme.css">
+  <link rel="stylesheet" href="css/crm.css">
+</head>
+<body>
+  <main>
+    <div class="page-head">
+      <h1>Cuadro de mando</h1>
+      <button class="btn btn-secondary" id="recargar" type="button">Actualizar</button>
+    </div>
+    <div id="aviso"></div>
+    <section class="kpis" id="kpis" aria-label="Indicadores"></section>
+    <section class="charts">
+      <article class="card"><h2>Embudo de ventas (valor por etapa)</h2><div class="chart-box"><canvas id="chartPipeline"></canvas></div></article>
+      <article class="card"><h2>Clientes por estado</h2><div class="chart-box"><canvas id="chartEstado"></canvas></div></article>
+      <article class="card"><h2>Clientes por provincia</h2><div class="chart-box"><canvas id="chartProvincia"></canvas></div></article>
+    </section>
+  </main>
+  <script src="js/vendor/chart.umd.js"></script>
+  <script type="module" src="js/dashboard.js"></script>
+</body>
+</html>

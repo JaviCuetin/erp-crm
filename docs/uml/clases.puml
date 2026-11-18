@@ -1,0 +1,57 @@
+@startuml clases
+title CRM - Modelo de dominio
+enum TipoCliente { PARTICULAR\nEMPRESA }
+enum EstadoCliente { LEAD\nACTIVO\nINACTIVO }
+enum EtapaOportunidad { PROSPECCION (10%)\nCUALIFICACION (25%)\nPROPUESTA (50%)\nNEGOCIACION (75%)\nGANADA (100%)\nPERDIDA (0%) }
+enum TipoInteraccion { LLAMADA\nEMAIL\nREUNION\nVISITA }
+
+class Cliente {
+  id: Long
+  nif: String <<único>>
+  razonSocial: String
+  nombreComercial: String
+  email: String
+  telefono: String
+  direccion: String
+  localidad: String
+  provincia: String
+  codigoPostal: String
+  tipo: TipoCliente
+  estado: EstadoCliente
+  comercialId: Long <<id de RRHH>>
+  fechaAlta: LocalDate
+}
+class Contacto {
+  id: Long
+  nombre: String
+  cargo: String
+  email: String
+  telefono: String
+  principal: boolean
+}
+class Oportunidad {
+  id: Long
+  titulo: String
+  importeEstimado: BigDecimal
+  probabilidad: int
+  etapa: EtapaOportunidad
+  fechaCierrePrevista: LocalDate
+  comercialId: Long <<id de RRHH>>
+}
+class Interaccion {
+  id: Long
+  tipo: TipoInteraccion
+  fecha: LocalDateTime
+  asunto: String
+  descripcion: String
+  empleadoId: Long <<id de RRHH>>
+}
+
+Cliente "1" -- "0..*" Contacto
+Cliente "1" -- "0..*" Oportunidad
+Cliente "1" -- "0..*" Interaccion
+Cliente ..> TipoCliente
+Cliente ..> EstadoCliente
+Oportunidad ..> EtapaOportunidad
+Interaccion ..> TipoInteraccion
+@enduml

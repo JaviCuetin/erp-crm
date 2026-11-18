@@ -1,0 +1,44 @@
+# Módulo CRM completo: BD + servicio + frontal.
+# Uso:  cp .env.example .env   y luego   docker compose up -d --build
+services:
+  crm-db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: crm
+      MYSQL_USER: erp
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+    volumes: [ "crm_data:/var/lib/mysql" ]
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-p${DB_ROOT_PASSWORD}"]
+      interval: 10s
+      retries: 10
+
+  crm-service:
+    build: ./crm-service
+    image: ghcr.io/${GHCR_ORG:-organizacion}/crm-service:${CRM_VERSION:-1.0}
+    ports: [ "8081:8081" ]
+    environment:
+      SERVER_PORT: 8081
+      SPRING_DATASOURCE_URL: jdbc:mysql://crm-db:3306/crm?characterEncoding=UTF-8
+      SPRING_DATASOURCE_USERNAME: erp
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
+      RRHH_SERVICE_URL: ${RRHH_SERVICE_URL:-http://rrhh-service:8085}
+      VENTAS_SERVICE_URL: ${VENTAS_SERVICE_URL:-http://ventas-service:8083}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:8080,http://localhost:8091}
+      # true = datos simulados de RRHH/Ventas mientras esos módulos no estén desplegados
+      CRM_STUBS_ENABLED: ${CRM_STUBS_ENABLED:-false}
+    depends_on:
+      crm-db: { condition: service_healthy }
+
+  crm-web:
+    build: ./crm-web
+    image: ghcr.io/${GHCR_ORG:-organizacion}/crm-web:${CRM_VERSION:-1.0}
+    ports: [ "8091:80" ]
+
+volumes:
+  crm_data:
+
+networks:
+  default:
+    name: erp-net

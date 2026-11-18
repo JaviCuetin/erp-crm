@@ -1,0 +1,19 @@
+@startuml estados-oportunidad
+title CRM - Ciclo de vida de la oportunidad
+[*] --> PROSPECCION : alta (10 %)
+PROSPECCION --> CUALIFICACION : 25 %
+CUALIFICACION --> PROPUESTA : 50 %
+PROPUESTA --> NEGOCIACION : 75 %
+note right of PROSPECCION : Entre etapas abiertas se puede\navanzar o retroceder (PATCH /etapa)
+PROSPECCION --> GANADA
+CUALIFICACION --> GANADA
+PROPUESTA --> GANADA
+NEGOCIACION --> GANADA : 100 %\nCliente LEAD -> ACTIVO
+PROSPECCION --> PERDIDA
+CUALIFICACION --> PERDIDA
+PROPUESTA --> PERDIDA
+NEGOCIACION --> PERDIDA : 0 %
+GANADA --> [*]
+PERDIDA --> [*]
+note bottom of GANADA : Etapas finales: cualquier cambio\ndevuelve 409 Conflict
+@enduml

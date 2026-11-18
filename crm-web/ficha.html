@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CRM · Ficha 360</title>
+  <link rel="stylesheet" href="css/erp-theme.css">
+  <link rel="stylesheet" href="css/crm.css">
+</head>
+<body>
+  <main>
+    <div id="error"></div>
+    <div id="contenido" hidden>
+      <div class="ficha-head">
+        <div>
+          <h1 id="nombre"></h1>
+          <div class="meta" id="meta"></div>
+        </div>
+        <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+          <a class="btn btn-secondary" id="editar" href="#">Editar cliente</a>
+          <a class="btn btn-secondary" href="clientes.html">← Clientes</a>
+        </div>
+      </div>
+      <div id="avisos" style="margin-top:1rem"></div>
+
+      <div class="tabs" role="tablist">
+        <button class="active" data-tab="datos" role="tab">Datos</button>
+        <button data-tab="contactos" role="tab">Contactos</button>
+        <button data-tab="oportunidades" role="tab">Oportunidades</button>
+        <button data-tab="interacciones" role="tab">Interacciones</button>
+        <button data-tab="pedidos" role="tab">Pedidos</button>
+        <button data-tab="facturas" role="tab">Facturas</button>
+      </div>
+
+      <section class="card tab-panel" id="tab-datos"><dl class="datos" id="datos"></dl></section>
+
+      <section class="card tab-panel table-wrap" id="tab-contactos" hidden>
+        <table><thead><tr><th>Nombre</th><th>Cargo</th><th>Email</th><th>Teléfono</th><th>Principal</th></tr></thead><tbody id="contactos"></tbody></table>
+      </section>
+
+      <section class="card tab-panel table-wrap" id="tab-oportunidades" hidden>
+        <table><thead><tr><th>Título</th><th>Importe</th><th>Probabilidad</th><th>Etapa</th><th>Cierre previsto</th></tr></thead><tbody id="oportunidades"></tbody></table>
+      </section>
+
+      <section class="card tab-panel" id="tab-interacciones" hidden>
+        <form id="formInter" class="form-grid" style="margin-bottom:1rem" novalidate>
+          <div class="field"><label for="iTipo">Tipo *</label>
+            <select id="iTipo" required><option>LLAMADA</option><option>EMAIL</option><option>REUNION</option><option>VISITA</option></select></div>
+          <div class="field"><label for="iAsunto">Asunto *</label><input id="iAsunto" required maxlength="150"></div>
+          <div class="field full"><label for="iDesc">Descripción</label><textarea id="iDesc" rows="2" maxlength="2000"></textarea></div>
+          <div class="field"><button class="btn" type="submit">Registrar interacción</button></div>
+        </form>
+        <ul class="timeline" id="interacciones"></ul>
+      </section>
+
+      <section class="card tab-panel table-wrap" id="tab-pedidos" hidden>
+        <table><thead><tr><th>Número</th><th>Fecha</th><th>Estado</th><th>Total</th></tr></thead><tbody id="pedidos"></tbody></table>
+      </section>
+
+      <section class="card tab-panel table-wrap" id="tab-facturas" hidden>
+        <table><thead><tr><th>Número</th><th>Fecha</th><th>Estado</th><th>Total</th></tr></thead><tbody id="facturas"></tbody></table>
+      </section>
+    </div>
+  </main>
+  <script type="module" src="js/ficha.js"></script>
+</body>
+</html>

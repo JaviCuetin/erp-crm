@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CRM · Clientes</title>
+  <link rel="stylesheet" href="css/erp-theme.css">
+  <link rel="stylesheet" href="css/crm.css">
+</head>
+<body>
+  <main>
+    <div class="page-head">
+      <h1>Clientes</h1>
+      <a class="btn" href="cliente-form.html">+ Nuevo cliente</a>
+    </div>
+    <form class="card filters" id="filtros" autocomplete="off">
+      <div class="field"><label for="q">Buscar</label><input id="q" type="search" placeholder="Nombre, NIF o email"></div>
+      <div class="field"><label for="estado">Estado</label>
+        <select id="estado"><option value="">Todos</option><option>LEAD</option><option>ACTIVO</option><option>INACTIVO</option></select></div>
+      <div class="field"><label for="provincia">Provincia</label><input id="provincia" type="text" placeholder="Ej.: Valladolid"></div>
+      <div class="field"><label for="comercial">Comercial</label><select id="comercial"><option value="">Todos</option></select></div>
+      <div class="field"><button class="btn btn-secondary" type="button" id="limpiar">Limpiar filtros</button></div>
+    </form>
+    <div class="card table-wrap">
+      <table>
+        <thead><tr><th>NIF/CIF</th><th>Razón social</th><th>Localidad</th><th>Provincia</th><th>Comercial</th><th>Estado</th><th>Acciones</th></tr></thead>
+        <tbody id="tabla"><tr><td colspan="7" class="empty">Cargando…</td></tr></tbody>
+      </table>
+    </div>
+  </main>
+  <script type="module" src="js/clientes.js"></script>
+</body>
+</html>

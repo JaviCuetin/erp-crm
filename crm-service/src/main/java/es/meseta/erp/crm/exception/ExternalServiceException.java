@@ -1,0 +1,13 @@
+package es.meseta.erp.crm.exception;
+
+/** Un microservicio del que dependemos no responde o da timeout (503). */
+public class ExternalServiceException extends RuntimeException {
+
+    public ExternalServiceException(String message) {
+        super(message);
+    }
+
+    public ExternalServiceException(String message, Throwable cause) {
+        super(message, cause);
+    }
+}

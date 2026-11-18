@@ -1,0 +1,23 @@
+# Secretos y entorno
+.env
+
+# Java / Maven
+target/
+*.class
+*.log
+HELP.md
+
+# IDEs
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+.factorypath
+.apt_generated/
+
+# Sistema
+.DS_Store
+Thumbs.db
+node_modules/

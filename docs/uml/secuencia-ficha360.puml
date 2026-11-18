@@ -1,0 +1,28 @@
+@startuml secuencia-ficha360
+title CRM - Secuencia de la ficha 360 (integración I6 con Ventas)
+actor Comercial
+participant "crm-web" as Web
+participant "ClienteController" as C
+participant "ResumenService" as S
+participant "VentasClient" as V
+participant "ventas-service" as VS
+database "crm-db" as DB
+
+Comercial -> Web : abre ficha.html?id=1
+Web -> C : GET /api/clientes/1/resumen
+C -> S : resumen(1)
+S -> DB : cliente, contactos, oportunidades, interacciones
+DB --> S : datos
+S -> V : pedidosDeCliente(1) / facturasDeCliente(1)
+V -> VS : GET /api/pedidos?clienteId=1 (timeout 3 s)
+alt Ventas responde
+  VS --> V : 200 [pedidos]
+  V --> S : listas
+  S --> C : ResumenClienteResponse (ventasDisponible = true)
+else timeout / conexión rechazada / 5xx
+  V --> S : ExternalServiceException
+  S --> C : listas vacías + aviso (ventasDisponible = false)
+end
+C --> Web : 200 JSON
+Web --> Comercial : ficha con pestañas (aviso si Ventas no responde)
+@enduml

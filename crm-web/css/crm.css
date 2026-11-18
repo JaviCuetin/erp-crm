@@ -1,0 +1,40 @@
+/* Estilos específicos del CRM: KPIs, gráficos, kanban, pestañas */
+
+/* Dashboard */
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: .85rem; margin-bottom: 1.25rem; }
+.kpi { background: var(--c-card); border: 1px solid var(--c-border); border-left: 4px solid var(--c-primary); border-radius: var(--radius); padding: .85rem 1rem; }
+.kpi .valor { font-size: 1.7rem; font-weight: 700; color: var(--c-primary); }
+.kpi .etiqueta { font-size: .85rem; color: var(--c-muted); }
+.charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1rem; }
+.chart-box { position: relative; height: 300px; }
+
+/* Kanban */
+.board { display: grid; grid-template-columns: repeat(6, minmax(210px, 1fr)); gap: .75rem; overflow-x: auto; padding-bottom: .5rem; }
+.column { background: #e9eef3; border-radius: var(--radius); padding: .6rem; min-height: 340px; display: flex; flex-direction: column; gap: .5rem; border: 2px solid transparent; }
+.column.over { border-color: var(--c-primary); background: #dde9f5; }
+.column header { display: flex; justify-content: space-between; align-items: baseline; font-weight: 700; font-size: .9rem; }
+.column header small { color: var(--c-muted); font-weight: 400; }
+.column .total { font-size: .8rem; color: var(--c-muted); margin-top: -.3rem; }
+.column.ganada header { color: #14683a; }
+.column.perdida header { color: #922b21; }
+.opp { background: #fff; border: 1px solid var(--c-border); border-radius: 6px; padding: .55rem .65rem; cursor: grab; box-shadow: 0 1px 2px rgba(0, 0, 0, .06); }
+.opp.cerrada { cursor: default; opacity: .8; }
+.opp.dragging { opacity: .4; }
+.opp .t { font-weight: 600; font-size: .9rem; }
+.opp .c { font-size: .8rem; color: var(--c-muted); }
+.opp .i { margin-top: .25rem; display: flex; justify-content: space-between; font-size: .85rem; }
+
+/* Ficha 360 */
+.ficha-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; align-items: flex-start; }
+.ficha-head h1 { margin: 0 0 .3rem; }
+.meta { color: var(--c-muted); font-size: .9rem; }
+.tabs { display: flex; flex-wrap: wrap; gap: .25rem; border-bottom: 2px solid var(--c-border); margin: 1rem 0; }
+.tabs button { border: 0; background: none; padding: .55rem 1rem; cursor: pointer; font: inherit; color: var(--c-muted); border-bottom: 3px solid transparent; margin-bottom: -2px; }
+.tabs button.active { color: var(--c-primary); border-bottom-color: var(--c-primary); font-weight: 700; }
+.tab-panel[hidden] { display: none; }
+dl.datos { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: .6rem 1.5rem; margin: 0; }
+dl.datos dt { font-size: .8rem; color: var(--c-muted); }
+dl.datos dd { margin: 0 0 .2rem; font-weight: 500; }
+.timeline { list-style: none; margin: 0; padding: 0; }
+.timeline li { border-left: 3px solid var(--c-primary); padding: .3rem 0 .8rem .9rem; margin-left: .3rem; }
+.timeline .when { font-size: .8rem; color: var(--c-muted); }

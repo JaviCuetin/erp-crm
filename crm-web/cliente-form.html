@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CRM · Cliente</title>
+  <link rel="stylesheet" href="css/erp-theme.css">
+  <link rel="stylesheet" href="css/crm.css">
+</head>
+<body>
+  <main>
+    <div class="page-head">
+      <h1 id="titulo">Nuevo cliente</h1>
+      <a class="btn btn-secondary" href="clientes.html">← Volver al listado</a>
+    </div>
+    <div id="error"></div>
+    <form class="card" id="form" novalidate>
+      <div class="form-grid">
+        <div class="field"><label for="nif">NIF/CIF/NIE *</label><input id="nif" required maxlength="15" placeholder="B47123450"></div>
+        <div class="field"><label for="razonSocial">Razón social *</label><input id="razonSocial" required maxlength="150"></div>
+        <div class="field"><label for="nombreComercial">Nombre comercial</label><input id="nombreComercial" maxlength="150"></div>
+        <div class="field"><label for="tipo">Tipo *</label>
+          <select id="tipo" required><option value="EMPRESA">Empresa</option><option value="PARTICULAR">Particular</option></select></div>
+        <div class="field"><label for="estado">Estado</label>
+          <select id="estado"><option value="LEAD">LEAD</option><option value="ACTIVO">ACTIVO</option><option value="INACTIVO">INACTIVO</option></select></div>
+        <div class="field"><label for="comercialId">Comercial asignado</label><select id="comercialId"><option value="">Sin asignar</option></select></div>
+        <div class="field"><label for="email">Email</label><input id="email" type="email" maxlength="120"></div>
+        <div class="field"><label for="telefono">Teléfono</label><input id="telefono" type="tel" maxlength="30"></div>
+        <div class="field full"><label for="direccion">Dirección</label><input id="direccion" maxlength="200"></div>
+        <div class="field"><label for="localidad">Localidad</label><input id="localidad" maxlength="100"></div>
+        <div class="field"><label for="provincia">Provincia</label><input id="provincia" maxlength="100"></div>
+        <div class="field"><label for="codigoPostal">Código postal</label><input id="codigoPostal" maxlength="10" pattern="[0-9]{5}" title="5 dígitos"></div>
+      </div>
+      <div class="form-actions">
+        <button class="btn" type="submit">Guardar</button>
+        <a class="btn btn-secondary" href="clientes.html">Cancelar</a>
+      </div>
+    </form>
+
+    <section class="card" id="seccionContactos" hidden style="margin-top:1rem">
+      <div class="page-head"><h2 style="margin:0">Contactos</h2><button class="btn btn-secondary btn-sm" id="nuevoContacto" type="button">+ Añadir contacto</button></div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Nombre</th><th>Cargo</th><th>Email</th><th>Teléfono</th><th>Principal</th><th></th></tr></thead>
+        <tbody id="contactos"></tbody></table></div>
+    </section>
+
+    <dialog id="dlgContacto">
+      <form id="formContacto" method="dialog" novalidate>
+        <h2 id="tituloContacto">Contacto</h2>
+        <div class="form-grid">
+          <div class="field"><label for="cNombre">Nombre *</label><input id="cNombre" required maxlength="120"></div>
+          <div class="field"><label for="cCargo">Cargo</label><input id="cCargo" maxlength="100"></div>
+          <div class="field"><label for="cEmail">Email</label><input id="cEmail" type="email" maxlength="120"></div>
+          <div class="field"><label for="cTelefono">Teléfono</label><input id="cTelefono" maxlength="30"></div>
+          <div class="field full"><label><input id="cPrincipal" type="checkbox" style="width:auto"> Contacto principal</label></div>
+        </div>
+        <div class="form-actions">
+          <button class="btn" type="submit">Guardar contacto</button>
+          <button class="btn btn-secondary" type="button" id="cancelarContacto">Cancelar</button>
+        </div>
+      </form>
+    </dialog>
+  </main>
+  <script type="module" src="js/cliente-form.js"></script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CRM · Pipeline</title>
+  <link rel="stylesheet" href="css/erp-theme.css">
+  <link rel="stylesheet" href="css/crm.css">
+</head>
+<body>
+  <main>
+    <div class="page-head">
+      <h1>Pipeline de oportunidades</h1>
+      <div style="display:flex;gap:.6rem;flex-wrap:wrap;align-items:center">
+        <select id="filtroComercial" aria-label="Filtrar por comercial"><option value="">Todos los comerciales</option></select>
+        <button class="btn" id="nueva" type="button">+ Nueva oportunidad</button>
+      </div>
+    </div>
+    <p class="meta">Arrastra una tarjeta a otra columna para cambiar de etapa. Las oportunidades <strong>Ganadas</strong> y <strong>Perdidas</strong> están cerradas y no se pueden mover. Al ganar una oportunidad, el cliente LEAD pasa a ACTIVO.</p>
+    <div id="aviso"></div>
+    <div class="board" id="board"></div>
+
+    <dialog id="dlg">
+      <form id="form" method="dialog" novalidate>
+        <h2>Nueva oportunidad</h2>
+        <div class="form-grid">
+          <div class="field full"><label for="cliente">Cliente *</label><select id="cliente" required></select></div>
+          <div class="field full"><label for="titulo">Título *</label><input id="titulo" required maxlength="150"></div>
+          <div class="field"><label for="importe">Importe estimado (€) *</label><input id="importe" type="number" min="0.01" step="0.01" required></div>
+          <div class="field"><label for="fecha">Cierre previsto</label><input id="fecha" type="date"></div>
+          <div class="field full"><label for="comercial">Comercial</label><select id="comercial"><option value="">El del cliente</option></select></div>
+        </div>
+        <div class="form-actions">
+          <button class="btn" type="submit">Crear</button>
+          <button class="btn btn-secondary" type="button" id="cancelar">Cancelar</button>
+        </div>
+      </form>
+    </dialog>
+  </main>
+  <script type="module" src="js/pipeline.js"></script>
+</body>
+</html>

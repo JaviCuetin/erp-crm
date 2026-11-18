@@ -1,0 +1,368 @@
+openapi: 3.0.3
+info:
+  title: CRM Service - ERP Meseta
+  version: 1.0.0
+  description: |
+    Contrato del módulo CRM (Grupo 1). Servicio `crm-service` en el puerto 8081.
+    Es la fuente que se sube a `erp-integracion/contratos/` y se congela en el hito H1.
+    El endpoint `GET /api/clientes/{id}` lo consume Ventas (integración I1).
+servers:
+  - url: http://localhost:8081
+tags:
+  - name: Clientes
+  - name: Contactos
+  - name: Oportunidades
+  - name: Interacciones
+  - name: Ficha 360
+  - name: Integración
+  - name: BI
+paths:
+  /api/clientes:
+    get:
+      tags: [Clientes]
+      summary: Listado con búsqueda y filtros
+      parameters:
+        - { name: q, in: query, schema: { type: string }, description: Busca en razón social, nombre comercial, NIF y email }
+        - { name: estado, in: query, schema: { $ref: '#/components/schemas/EstadoCliente' } }
+        - { name: provincia, in: query, schema: { type: string } }
+        - { name: comercialId, in: query, schema: { type: integer, format: int64 } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/ClienteResponse' } } } } }
+        '400': { $ref: '#/components/responses/BadRequest' }
+    post:
+      tags: [Clientes]
+      summary: Alta de cliente (empieza como LEAD)
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/ClienteRequest' } } } }
+      responses:
+        '201': { description: Creado, content: { application/json: { schema: { $ref: '#/components/schemas/ClienteResponse' } } } }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /api/clientes/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+    get:
+      tags: [Clientes, Integración]
+      summary: Detalle de un cliente (consumido por Ventas, I1)
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/ClienteResponse' } } } }
+        '404': { $ref: '#/components/responses/NotFound' }
+    put:
+      tags: [Clientes]
+      summary: Modificación de cliente
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/ClienteRequest' } } } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/ClienteResponse' } } } }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+    delete:
+      tags: [Clientes]
+      summary: Baja lógica (estado INACTIVO)
+      responses:
+        '204': { description: Dado de baja }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /api/clientes/{id}/contactos:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+    get:
+      tags: [Contactos]
+      summary: Contactos de un cliente
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/ContactoResponse' } } } } }
+        '404': { $ref: '#/components/responses/NotFound' }
+    post:
+      tags: [Contactos]
+      summary: Alta de contacto
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/ContactoRequest' } } } }
+      responses:
+        '201': { description: Creado, content: { application/json: { schema: { $ref: '#/components/schemas/ContactoResponse' } } } }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /api/contactos/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+    put:
+      tags: [Contactos]
+      summary: Modificar contacto
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/ContactoRequest' } } } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/ContactoResponse' } } } }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    delete:
+      tags: [Contactos]
+      summary: Borrar contacto
+      responses:
+        '204': { description: Borrado }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /api/oportunidades:
+    get:
+      tags: [Oportunidades]
+      summary: Listado de oportunidades
+      parameters:
+        - { name: etapa, in: query, schema: { $ref: '#/components/schemas/EtapaOportunidad' } }
+        - { name: comercialId, in: query, schema: { type: integer, format: int64 } }
+        - { name: clienteId, in: query, schema: { type: integer, format: int64 } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/OportunidadResponse' } } } } }
+    post:
+      tags: [Oportunidades]
+      summary: Alta de oportunidad (siempre empieza en PROSPECCION)
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/OportunidadRequest' } } } }
+      responses:
+        '201': { description: Creada, content: { application/json: { schema: { $ref: '#/components/schemas/OportunidadResponse' } } } }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /api/oportunidades/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+    get:
+      tags: [Oportunidades]
+      summary: Detalle de oportunidad
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/OportunidadResponse' } } } }
+        '404': { $ref: '#/components/responses/NotFound' }
+    put:
+      tags: [Oportunidades]
+      summary: Modificar oportunidad abierta (la etapa NO se cambia aquí)
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/OportunidadRequest' } } } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/OportunidadResponse' } } } }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /api/oportunidades/{id}/etapa:
+    patch:
+      tags: [Oportunidades]
+      summary: Cambiar de etapa en el pipeline
+      description: |
+        Ajusta la probabilidad (10/25/50/75/100/0). GANADA y PERDIDA son finales (409 si ya está cerrada).
+        Al ganar, un cliente LEAD pasa a ACTIVO.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/EtapaRequest' } } } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/OportunidadResponse' } } } }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /api/clientes/{id}/interacciones:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+    get:
+      tags: [Interacciones]
+      summary: Interacciones de un cliente (más recientes primero)
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/InteraccionResponse' } } } } }
+        '404': { $ref: '#/components/responses/NotFound' }
+    post:
+      tags: [Interacciones]
+      summary: Registrar llamada, email, reunión o visita
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/InteraccionRequest' } } } }
+      responses:
+        '201': { description: Creada, content: { application/json: { schema: { $ref: '#/components/schemas/InteraccionResponse' } } } }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /api/clientes/{id}/resumen:
+    get:
+      tags: [Ficha 360]
+      summary: Ficha 360 (cliente + contactos + oportunidades + interacciones + pedidos y facturas de Ventas, I6)
+      description: Si Ventas no responde se devuelve 200 con `ventasDisponible=false` y un aviso (la ficha no se cae).
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/ResumenClienteResponse' } } } }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /api/comerciales:
+    get:
+      tags: [Integración]
+      summary: Comerciales para los desplegables (proxy de RRHH, I7)
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/ComercialResponse' } } } } }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /api/estadisticas:
+    get:
+      tags: [BI]
+      summary: KPIs para el cuadro de mando (formato común)
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Estadisticas' } } } }
+components:
+  responses:
+    BadRequest: { description: Datos de entrada no válidos, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+    NotFound: { description: El recurso no existe (o el id referenciado no existe en otro servicio), content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+    Conflict: { description: Se incumple una regla de negocio, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+    Unavailable: { description: Un servicio del que depende el CRM no responde, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  schemas:
+    EstadoCliente: { type: string, enum: [LEAD, ACTIVO, INACTIVO] }
+    TipoCliente: { type: string, enum: [PARTICULAR, EMPRESA] }
+    EtapaOportunidad: { type: string, enum: [PROSPECCION, CUALIFICACION, PROPUESTA, NEGOCIACION, GANADA, PERDIDA] }
+    TipoInteraccion: { type: string, enum: [LLAMADA, EMAIL, REUNION, VISITA] }
+    Error:
+      type: object
+      properties:
+        timestamp: { type: string, format: date-time, example: '2026-11-17T10:15:30' }
+        status: { type: integer, example: 409 }
+        error: { type: string, example: Conflict }
+        message: { type: string, example: Ya existe un cliente con el NIF/CIF B47123450 }
+        path: { type: string, example: /api/clientes }
+    ClienteRequest:
+      type: object
+      required: [nif, razonSocial, tipo]
+      properties:
+        nif: { type: string, maxLength: 15, example: B47123450, description: DNI, NIE o CIF válido y único }
+        razonSocial: { type: string, maxLength: 150 }
+        nombreComercial: { type: string, maxLength: 150 }
+        email: { type: string, format: email }
+        telefono: { type: string }
+        direccion: { type: string }
+        localidad: { type: string }
+        provincia: { type: string }
+        codigoPostal: { type: string }
+        tipo: { $ref: '#/components/schemas/TipoCliente' }
+        estado: { $ref: '#/components/schemas/EstadoCliente' }
+        comercialId: { type: integer, format: int64, description: Id de RRHH (debe existir y tener rol COMERCIAL) }
+    ClienteResponse:
+      type: object
+      properties:
+        id: { type: integer, format: int64 }
+        nif: { type: string }
+        razonSocial: { type: string }
+        nombreComercial: { type: string }
+        email: { type: string }
+        telefono: { type: string }
+        direccion: { type: string }
+        localidad: { type: string }
+        provincia: { type: string }
+        codigoPostal: { type: string }
+        tipo: { $ref: '#/components/schemas/TipoCliente' }
+        estado: { $ref: '#/components/schemas/EstadoCliente' }
+        comercialId: { type: integer, format: int64 }
+        fechaAlta: { type: string, format: date }
+      example:
+        id: 1
+        nif: B47123450
+        razonSocial: Talleres Duero S.L.
+        nombreComercial: Talleres Duero
+        email: info@talleresduero.example
+        telefono: '983111222'
+        direccion: Calle Industria 12
+        localidad: Valladolid
+        provincia: Valladolid
+        codigoPostal: '47008'
+        tipo: EMPRESA
+        estado: ACTIVO
+        comercialId: 2
+        fechaAlta: '2026-09-01'
+    ContactoRequest:
+      type: object
+      required: [nombre]
+      properties:
+        nombre: { type: string }
+        cargo: { type: string }
+        email: { type: string, format: email }
+        telefono: { type: string }
+        principal: { type: boolean }
+    ContactoResponse:
+      type: object
+      properties:
+        id: { type: integer, format: int64 }
+        clienteId: { type: integer, format: int64 }
+        nombre: { type: string }
+        cargo: { type: string }
+        email: { type: string }
+        telefono: { type: string }
+        principal: { type: boolean }
+    OportunidadRequest:
+      type: object
+      required: [clienteId, titulo, importeEstimado]
+      properties:
+        clienteId: { type: integer, format: int64 }
+        titulo: { type: string }
+        importeEstimado: { type: number, format: double, example: 1500.00 }
+        fechaCierrePrevista: { type: string, format: date }
+        comercialId: { type: integer, format: int64, description: Si se omite se usa el comercial del cliente }
+    OportunidadResponse:
+      type: object
+      properties:
+        id: { type: integer, format: int64 }
+        clienteId: { type: integer, format: int64 }
+        clienteNombre: { type: string }
+        titulo: { type: string }
+        importeEstimado: { type: number, format: double }
+        probabilidad: { type: integer }
+        etapa: { $ref: '#/components/schemas/EtapaOportunidad' }
+        fechaCierrePrevista: { type: string, format: date }
+        comercialId: { type: integer, format: int64 }
+    EtapaRequest:
+      type: object
+      required: [etapa]
+      properties:
+        etapa: { $ref: '#/components/schemas/EtapaOportunidad' }
+    InteraccionRequest:
+      type: object
+      required: [tipo, asunto]
+      properties:
+        tipo: { $ref: '#/components/schemas/TipoInteraccion' }
+        fecha: { type: string, format: date-time, description: Opcional (por defecto, ahora) }
+        asunto: { type: string }
+        descripcion: { type: string }
+        empleadoId: { type: integer, format: int64 }
+    InteraccionResponse:
+      type: object
+      properties:
+        id: { type: integer, format: int64 }
+        clienteId: { type: integer, format: int64 }
+        tipo: { $ref: '#/components/schemas/TipoInteraccion' }
+        fecha: { type: string, format: date-time }
+        asunto: { type: string }
+        descripcion: { type: string }
+        empleadoId: { type: integer, format: int64 }
+    ComercialResponse:
+      type: object
+      properties:
+        id: { type: integer, format: int64 }
+        nombre: { type: string }
+    ResumenClienteResponse:
+      type: object
+      properties:
+        cliente: { $ref: '#/components/schemas/ClienteResponse' }
+        contactos: { type: array, items: { $ref: '#/components/schemas/ContactoResponse' } }
+        oportunidades: { type: array, items: { $ref: '#/components/schemas/OportunidadResponse' } }
+        interacciones: { type: array, items: { $ref: '#/components/schemas/InteraccionResponse' } }
+        pedidos: { type: array, items: { type: object, additionalProperties: true }, description: JSON de Ventas (GET /api/pedidos?clienteId=) }
+        facturas: { type: array, items: { type: object, additionalProperties: true }, description: JSON de Ventas (GET /api/facturas?clienteId=) }
+        ventasDisponible: { type: boolean }
+        avisos: { type: array, items: { type: string } }
+    Estadisticas:
+      type: object
+      properties:
+        modulo: { type: string, example: crm }
+        generadoEn: { type: string, format: date-time }
+        kpis:
+          type: array
+          items:
+            type: object
+            properties:
+              clave: { type: string }
+              etiqueta: { type: string }
+              valor: { type: number }
+              unidad: { type: string }
+        series:
+          type: array
+          items:
+            type: object
+            properties:
+              nombre: { type: string }
+              etiqueta: { type: string }
+              puntos:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    etiqueta: { type: string }
+                    valor: { type: number }

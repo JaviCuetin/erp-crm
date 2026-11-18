@@ -1,0 +1,32 @@
+@startuml casos-de-uso
+title CRM - Casos de uso
+left to right direction
+actor Comercial
+actor "Dirección" as Dir
+actor "Ventas (sistema)" as Ventas
+actor "RRHH (sistema)" as RRHH
+
+rectangle "crm-service" {
+  usecase "Gestionar clientes\n(alta, edición, baja lógica)" as UC1
+  usecase "Gestionar contactos" as UC2
+  usecase "Gestionar oportunidades" as UC3
+  usecase "Mover oportunidad en el pipeline" as UC4
+  usecase "Registrar interacciones" as UC5
+  usecase "Consultar ficha 360" as UC6
+  usecase "Ver cuadro de mando" as UC7
+  usecase "Consultar cliente (I1)" as UC8
+  usecase "Listar comerciales (I7)" as UC9
+}
+
+Comercial --> UC1
+Comercial --> UC2
+Comercial --> UC3
+Comercial --> UC4
+Comercial --> UC5
+Comercial --> UC6
+Dir --> UC7
+Ventas --> UC8
+UC6 ..> Ventas : <<include>>\npedidos y facturas (I6)
+UC1 ..> RRHH : <<include>>\nvalidar comercial (I7)
+UC9 ..> RRHH
+@enduml

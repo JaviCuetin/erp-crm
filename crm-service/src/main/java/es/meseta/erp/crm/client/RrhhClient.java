@@ -1,0 +1,78 @@
+package es.meseta.erp.crm.client;
+
+import es.meseta.erp.crm.config.RestClientFactory;
+import es.meseta.erp.crm.exception.ExternalServiceException;
+import es.meseta.erp.crm.exception.ResourceNotFoundException;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.stereotype.Component;
+import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.web.client.ResourceAccessException;
+import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientResponseException;
+
+import java.util.List;
+import java.util.function.Supplier;
+
+/** Cliente REST hacia rrhh-service (integración I7). Timeout 3 s. */
+@Component
+public class RrhhClient {
+
+    private static final List<EmpleadoDto> STUB = List.of(
+            new EmpleadoDto(1L, "Marta", "Gil Herrero", "DIRECCION", true),
+            new EmpleadoDto(2L, "Lucía", "Pardo Martín", "COMERCIAL", true),
+            new EmpleadoDto(3L, "Diego", "Sanz Ortega", "COMERCIAL", true),
+            new EmpleadoDto(4L, "Andrés", "Rojo Calvo", "ALMACEN", true),
+            new EmpleadoDto(5L, "Elena", "Ruiz Pastor", "COMPRAS", true),
+            new EmpleadoDto(6L, "Pablo", "Vega Antón", "ADMINISTRACION", true));
+
+    private final RestClient rest;
+    private final boolean stubs;
+
+    public RrhhClient(@Value("${rrhh.service.url}") String baseUrl,
+                      @Value("${clients.timeout-ms}") int timeoutMs,
+                      @Value("${crm.stubs.enabled}") boolean stubs) {
+        this.rest = RestClientFactory.create(baseUrl, timeoutMs);
+        this.stubs = stubs;
+    }
+
+    /** GET /api/empleados?rol=COMERCIAL */
+    public List<EmpleadoDto> listarComerciales() {
+        if (stubs) {
+            return STUB.stream().filter(e -> "COMERCIAL".equals(e.rol())).toList();
+        }
+        List<EmpleadoDto> r = call(() -> rest.get().uri("/api/empleados?rol=COMERCIAL").retrieve()
+                .body(new ParameterizedTypeReference<List<EmpleadoDto>>() {
+                }));
+        return r == null ? List.of() : r;
+    }
+
+    /** GET /api/empleados/{id}. Lanza 404 si no existe y 503 si RRHH no responde. */
+    public EmpleadoDto obtenerEmpleado(Long id) {
+        if (stubs) {
+            return STUB.stream().filter(e -> e.id().equals(id)).findFirst()
+                    .orElseThrow(() -> noExiste(id));
+        }
+        try {
+            return call(() -> rest.get().uri("/api/empleados/{id}", id).retrieve().body(EmpleadoDto.class));
+        } catch (HttpClientErrorException.NotFound e) {
+            throw noExiste(id);
+        }
+    }
+
+    private ResourceNotFoundException noExiste(Long id) {
+        return new ResourceNotFoundException("El empleado " + id + " no existe en RRHH");
+    }
+
+    private <T> T call(Supplier<T> action) {
+        try {
+            return action.get();
+        } catch (HttpClientErrorException.NotFound e) {
+            throw e; // lo traduce el llamador a un mensaje comprensible
+        } catch (ResourceAccessException e) {
+            throw new ExternalServiceException("El servicio de RRHH no está disponible en este momento. Inténtalo más tarde.", e);
+        } catch (RestClientResponseException e) {
+            throw new ExternalServiceException("El servicio de RRHH ha respondido con un error (" + e.getStatusCode().value() + ").", e);
+        }
+    }
+}

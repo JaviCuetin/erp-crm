@@ -1,0 +1,103 @@
+/* Tema común del ERP Meseta (compatible con el portal) */
+:root {
+  --c-primary: #1f4e79;
+  --c-primary-dark: #163a5a;
+  --c-accent: #e07b00;
+  --c-bg: #f3f5f8;
+  --c-card: #ffffff;
+  --c-text: #1d2733;
+  --c-muted: #6b7a89;
+  --c-border: #d9e0e7;
+  --c-ok: #1e8e4f;
+  --c-warn: #b7791f;
+  --c-err: #c0392b;
+  --radius: 8px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  background: var(--c-bg);
+  color: var(--c-text);
+  line-height: 1.45;
+}
+
+.topbar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: .5rem 1.5rem; padding: .6rem 1.25rem;
+  background: var(--c-primary); color: #fff;
+}
+.topbar .brand { color: #fff; font-weight: 700; font-size: 1.15rem; text-decoration: none; }
+.topbar .brand small { font-weight: 400; opacity: .8; margin-left: .4rem; }
+.topbar nav { display: flex; flex-wrap: wrap; gap: .25rem; }
+.topbar nav a { color: #dce8f3; text-decoration: none; padding: .4rem .8rem; border-radius: 6px; }
+.topbar nav a:hover, .topbar nav a.active { background: var(--c-primary-dark); color: #fff; }
+.topbar nav a.portal { border: 1px solid rgba(255, 255, 255, .4); }
+
+main { max-width: 1280px; margin: 0 auto; padding: 1.25rem; }
+h1 { font-size: 1.5rem; margin: 0 0 1rem; }
+h2 { font-size: 1.15rem; margin: 0 0 .75rem; }
+
+.card { background: var(--c-card); border: 1px solid var(--c-border); border-radius: var(--radius); padding: 1rem; }
+.page-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .75rem; margin-bottom: 1rem; }
+.page-head h1 { margin: 0; }
+
+/* Botones */
+.btn {
+  display: inline-block; cursor: pointer; border: 1px solid var(--c-primary); background: var(--c-primary);
+  color: #fff; padding: .45rem .9rem; border-radius: 6px; font: inherit; text-decoration: none;
+}
+.btn:hover { background: var(--c-primary-dark); }
+.btn-secondary { background: #fff; color: var(--c-primary); }
+.btn-secondary:hover { background: #eaf1f8; }
+.btn-danger { background: #fff; color: var(--c-err); border-color: var(--c-err); }
+.btn-danger:hover { background: #fdecea; }
+.btn-sm { padding: .25rem .6rem; font-size: .85rem; }
+
+/* Formularios */
+.form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: .85rem 1rem; }
+.field { display: flex; flex-direction: column; gap: .25rem; }
+.field.full { grid-column: 1 / -1; }
+label { font-size: .85rem; font-weight: 600; color: var(--c-muted); }
+input, select, textarea {
+  font: inherit; padding: .45rem .6rem; border: 1px solid var(--c-border); border-radius: 6px; background: #fff; width: 100%;
+}
+input:focus, select:focus, textarea:focus { outline: 2px solid #9cc2e5; border-color: var(--c-primary); }
+input:invalid:not(:placeholder-shown) { border-color: var(--c-err); }
+.form-actions { display: flex; gap: .6rem; margin-top: 1rem; flex-wrap: wrap; }
+.filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: .75rem; margin-bottom: 1rem; align-items: end; }
+
+/* Tablas */
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; background: #fff; }
+th, td { text-align: left; padding: .55rem .7rem; border-bottom: 1px solid var(--c-border); font-size: .92rem; vertical-align: middle; }
+th { background: #eef2f6; color: var(--c-muted); font-weight: 600; white-space: nowrap; }
+tr:hover td { background: #fafcfe; }
+td.actions { white-space: nowrap; display: flex; gap: .35rem; }
+.empty { text-align: center; color: var(--c-muted); padding: 1.5rem; }
+
+/* Badges */
+.badge { display: inline-block; padding: .1rem .55rem; border-radius: 999px; font-size: .75rem; font-weight: 700; background: #e5e9ee; color: #44505c; }
+.badge-activo, .badge-ganada, .badge-cobrada, .badge-servido { background: #d8f1e3; color: #14683a; }
+.badge-lead, .badge-prospeccion, .badge-cualificacion, .badge-propuesta, .badge-negociacion { background: #fdf0d2; color: #8a5a00; }
+.badge-inactivo, .badge-perdida { background: #f6dcd8; color: #922b21; }
+
+/* Avisos */
+#toasts { position: fixed; right: 1rem; bottom: 1rem; display: flex; flex-direction: column; gap: .5rem; z-index: 50; max-width: min(420px, 92vw); }
+.toast { padding: .7rem 1rem; border-radius: 6px; color: #fff; box-shadow: 0 4px 14px rgba(0, 0, 0, .2); }
+.toast-ok { background: var(--c-ok); }
+.toast-error { background: var(--c-err); }
+.toast-warn { background: var(--c-warn); }
+.banner { padding: .7rem 1rem; border-radius: 6px; margin-bottom: 1rem; }
+.banner-warn { background: #fff4d6; border: 1px solid #f0cf7a; color: #6b4a00; }
+.banner-error { background: #fdecea; border: 1px solid #f1a9a0; color: #8e2a1f; }
+
+dialog { border: 1px solid var(--c-border); border-radius: var(--radius); padding: 1.25rem; width: min(560px, 94vw); }
+dialog::backdrop { background: rgba(20, 30, 40, .45); }
+
+@media (max-width: 640px) {
+  main { padding: .75rem; }
+  .topbar { padding: .5rem .75rem; }
+}
