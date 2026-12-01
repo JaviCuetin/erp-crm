@@ -29,7 +29,8 @@ async function cargar() {
     document.getElementById('kpis').innerHTML = stats.kpis.map((k) =>
       `<div class="kpi"><div class="valor">${esc(formatoKpi(k))}</div><div class="etiqueta">${esc(k.etiqueta)}</div></div>`).join('');
 
-    const pipe = serie(stats, 'pipelinePorEtapa');
+    // Las oportunidades perdidas salen del embudo (la API las sigue enviando)
+    const pipe = serie(stats, 'pipelinePorEtapa').filter((p) => p.etiqueta !== 'PERDIDA');
     dibujar('chartPipeline', {
       type: 'bar',
       data: {
