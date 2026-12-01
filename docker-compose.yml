@@ -30,6 +30,12 @@ services:
       CRM_STUBS_ENABLED: ${CRM_STUBS_ENABLED:-false}
     depends_on:
       crm-db: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8081/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 40s
 
   crm-web:
     build: ./crm-web

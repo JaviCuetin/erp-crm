@@ -9,6 +9,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestClientResponseException;
 
 import java.util.List;
@@ -41,10 +42,15 @@ public class RrhhClient {
         if (stubs) {
             return STUB.stream().filter(e -> "COMERCIAL".equals(e.rol())).toList();
         }
-        List<EmpleadoDto> r = call(() -> rest.get().uri("/api/empleados?rol=COMERCIAL").retrieve()
-                .body(new ParameterizedTypeReference<List<EmpleadoDto>>() {
-                }));
-        return r == null ? List.of() : r;
+        try {
+            List<EmpleadoDto> r = call(() -> rest.get().uri("/api/empleados?rol=COMERCIAL").retrieve()
+                    .body(new ParameterizedTypeReference<List<EmpleadoDto>>() {
+                    }));
+            return r == null ? List.of() : r;
+        } catch (HttpClientErrorException.NotFound e) {
+            // En un listado, un 404 no significa "empleado inexistente": la API de RRHH no está donde se esperaba
+            throw new ExternalServiceException("No se puede obtener la lista de comerciales: RRHH no ofrece ese servicio ahora mismo.", e);
+        }
     }
 
     /** GET /api/empleados/{id}. Lanza 404 si no existe y 503 si RRHH no responde. */
@@ -73,6 +79,9 @@ public class RrhhClient {
             throw new ExternalServiceException("El servicio de RRHH no está disponible en este momento. Inténtalo más tarde.", e);
         } catch (RestClientResponseException e) {
             throw new ExternalServiceException("El servicio de RRHH ha respondido con un error (" + e.getStatusCode().value() + ").", e);
+        } catch (RestClientException e) {
+            // Resto de fallos del cliente REST, p. ej. un cuerpo que no es el JSON esperado
+            throw new ExternalServiceException("El servicio de RRHH ha enviado una respuesta que no se puede leer.", e);
         }
     }
 }
