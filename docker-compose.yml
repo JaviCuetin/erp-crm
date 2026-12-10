@@ -1,4 +1,3 @@
-
 # Módulo CRM completo: BD + servicio + frontal.
 # Uso: cp .env.example .env y luego docker compose up -d --build
 
@@ -59,6 +58,13 @@ services: # Define los servicios que forman parte del módulo CRM.
 
     depends_on: # Establece las dependencias del backend.
       crm-db: { condition: service_healthy } # Espera a que MySQL supere su comprobación de salud.
+
+    healthcheck: # Comprueba periódicamente el estado del backend Spring Boot.
+      test: ["CMD", "curl", "-fsS", "http://localhost:8081/actuator/health"]
+      interval: 10s # Ejecuta la comprobación cada 10 segundos.
+      timeout: 5s # Tiempo máximo de espera de cada comprobación.
+      retries: 10 # Número de fallos consecutivos permitidos.
+      start_period: 40s # Periodo inicial de arranque durante el que los fallos no se contabilizan normalmente.
 
 
   # ==================================================

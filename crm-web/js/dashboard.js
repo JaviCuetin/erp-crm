@@ -1,4 +1,3 @@
-
 // ==================================================
 // 1. IMPORTACIÓN DE MÓDULOS
 // ==================================================
@@ -89,7 +88,8 @@ async function cargar() {
     // 6.2. GRÁFICO DEL PIPELINE COMERCIAL
     // ----------------------------------------------
 
-    const pipe = serie(stats, 'pipelinePorEtapa'); // Obtiene los datos del pipeline.
+    // Las oportunidades perdidas salen del embudo (la API las sigue enviando).
+    const pipe = serie(stats, 'pipelinePorEtapa').filter((p) => p.etiqueta !== 'PERDIDA'); // Obtiene y filtra los datos del pipeline.
 
     dibujar('chartPipeline', {
 
