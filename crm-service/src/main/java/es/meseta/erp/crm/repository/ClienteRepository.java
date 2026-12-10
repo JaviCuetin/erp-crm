@@ -8,12 +8,13 @@ import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 
-public interface ClienteRepository extends JpaRepository<Cliente, Long> {
+public interface ClienteRepository extends JpaRepository<Cliente, Long> {//Proporciona métodos CRUD sin tener que programarlos.
 
-    boolean existsByNif(String nif);
+    boolean existsByNif(String nif);//Comprueba si existe un cliente con ese NIF.
 
-    boolean existsByNifAndIdNot(String nif, Long id);
-
+    boolean existsByNifAndIdNot(String nif, Long id);//Comprueba si otro cliente tiene ese NIF, excluyendo un ID.
+    
+    //@Query: permite escribir consultas personalizadas.
     @Query("""
             select c from Cliente c
             where (:q is null
@@ -26,11 +27,15 @@ public interface ClienteRepository extends JpaRepository<Cliente, Long> {
               and (:comercialId is null or c.comercialId = :comercialId)
             order by c.razonSocial
             """)
+    
+    //El método buscar() permite filtrar clientes por nombre, razón social, NIF, email, estado, provincia y comercial asignado --@Param: relaciona los parámetros Java con los de la consulta.
     List<Cliente> buscar(@Param("q") String q,
                          @Param("estado") EstadoCliente estado,
                          @Param("provincia") String provincia,
                          @Param("comercialId") Long comercialId);
 
+    
+    //@Query: permite escribir consultas personalizadas.--Agrupa los clientes por estado y cuenta cuántos existen en cada grupo.
     @Query("select c.estado, count(c) from Cliente c group by c.estado")
     List<Object[]> contarPorEstado();
 

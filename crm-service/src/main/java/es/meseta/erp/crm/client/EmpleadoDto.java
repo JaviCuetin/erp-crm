@@ -10,7 +10,9 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 public record EmpleadoDto(Long id, String nombre, String apellidos, String rol, Boolean activo) {
 
     public String nombreCompleto() {
+    	 // Evita mostrar null si no tiene apellidos.
         String ap = apellidos == null ? "" : " " + apellidos;
-        return (nombre == null ? "Empleado " + id : nombre) + ap;
+        // Devuelve el nombre completo del empleado.
+        return (nombre == null ? "Empleado " + id : nombre) + ap; //Por ejemplo, devolvería Lucía Pardo Martín.
     }
 }

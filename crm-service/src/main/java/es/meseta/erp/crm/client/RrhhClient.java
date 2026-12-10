@@ -16,9 +16,9 @@ import java.util.function.Supplier;
 
 /** Cliente REST hacia rrhh-service (integración I7). Timeout 3 s. */
 @Component
-public class RrhhClient {
+public class RrhhClient { //Esta clase se encarga de establecer la comunicación entre nuestro CRM y el servicio de RRHH mediante peticiones HTTP.
 
-    private static final List<EmpleadoDto> STUB = List.of(
+    private static final List<EmpleadoDto> STUB = List.of( //Datos simulados (STUB)
             new EmpleadoDto(1L, "Marta", "Gil Herrero", "DIRECCION", true),
             new EmpleadoDto(2L, "Lucía", "Pardo Martín", "COMERCIAL", true),
             new EmpleadoDto(3L, "Diego", "Sanz Ortega", "COMERCIAL", true),
@@ -29,6 +29,7 @@ public class RrhhClient {
     private final RestClient rest;
     private final boolean stubs;
 
+    //Constructor y configuración -- La anotación @Value obtiene los valores definidos en application.properties.
     public RrhhClient(@Value("${rrhh.service.url}") String baseUrl,
                       @Value("${clients.timeout-ms}") int timeoutMs,
                       @Value("${crm.stubs.enabled}") boolean stubs) {
@@ -36,7 +37,7 @@ public class RrhhClient {
         this.stubs = stubs;
     }
 
-    /** GET /api/empleados?rol=COMERCIAL */
+    /** GET /api/empleados?rol=COMERCIAL */// Listar comerciales
     public List<EmpleadoDto> listarComerciales() {
         if (stubs) {
             return STUB.stream().filter(e -> "COMERCIAL".equals(e.rol())).toList();
@@ -64,6 +65,7 @@ public class RrhhClient {
         return new ResourceNotFoundException("El empleado " + id + " no existe en RRHH");
     }
 
+    //Control de errores -- captura las excepciones producidas durante la comunicación.
     private <T> T call(Supplier<T> action) {
         try {
             return action.get();
