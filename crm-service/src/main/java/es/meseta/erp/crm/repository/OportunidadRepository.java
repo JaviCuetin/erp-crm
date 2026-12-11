@@ -25,6 +25,7 @@ public interface OportunidadRepository extends JpaRepository<Oportunidad, Long> 
     @Query("select o from Oportunidad o join fetch o.cliente where o.id = :id")
     Optional<Oportunidad> findConClienteById(@Param("id") Long id);
 
+    
     /** etapa, nº de oportunidades, suma de importes. */
     @Query("select o.etapa, count(o), coalesce(sum(o.importeEstimado), 0) from Oportunidad o group by o.etapa")
     List<Object[]> resumenPorEtapa();

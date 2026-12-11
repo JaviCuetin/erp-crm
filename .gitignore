@@ -1,23 +1,67 @@
-# Secretos y entorno
+
+# ==================================================
+# SECRETOS Y VARIABLES DE ENTORNO
+# ==================================================
+
 .env
+# Excluye el archivo que contiene las credenciales locales.
 
-# Java / Maven
+
+# ==================================================
+# JAVA / MAVEN
+# ==================================================
+
 target/
+# Excluye los archivos generados durante la compilación.
+
 *.class
+# Excluye las clases Java compiladas.
+
 *.log
+# Excluye los archivos de registro de ejecución.
+
 HELP.md
+# Excluye el archivo de ayuda generado por Spring Boot.
 
-# IDEs
+
+# ==================================================
+# ENTORNOS DE DESARROLLO (IDE)
+# ==================================================
+
 .idea/
-*.iml
-.vscode/
-.classpath
-.project
-.settings/
-.factorypath
-.apt_generated/
+# Configuración de IntelliJ IDEA.
 
-# Sistema
+*.iml
+# Archivos de módulos de IntelliJ IDEA.
+
+.vscode/
+# Configuración de Visual Studio Code.
+
+.classpath
+# Configuración de las dependencias de Eclipse.
+
+.project
+# Configuración del proyecto de Eclipse.
+
+.settings/
+# Preferencias del proyecto en Eclipse.
+
+.factorypath
+# Configuración de los procesadores de anotaciones.
+
+.apt_generated/
+# Código generado mediante procesamiento de anotaciones.
+
+
+# ==================================================
+# SISTEMA OPERATIVO Y DEPENDENCIAS
+# ==================================================
+
 .DS_Store
+# Archivos generados por macOS.
+
 Thumbs.db
+# Archivos de miniaturas generados por Windows.
+
 node_modules/
+# Dependencias instaladas mediante npm.
