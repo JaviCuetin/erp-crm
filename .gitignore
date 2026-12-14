@@ -65,3 +65,9 @@ Thumbs.db
 
 node_modules/
 # Dependencias instaladas mediante npm.
+# ==================================================
+# INFORMES DE PRUEBAS AUTOMATIZADAS
+# ==================================================
+
+informes/
+# Excluye los informes generados por las herramientas de pruebas.

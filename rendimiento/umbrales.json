@@ -1,0 +1,40 @@
+{
+    "modulo": "crm",
+    "paquete": "D",
+    "carga": {
+        "usuariosNormal": 5,
+        "usuariosHoraPunta": 10,
+        "usuariosEstresInicial": 20
+    },
+    "jmeter": {
+        "peticiones": {
+            "GET_estadisticas": {
+                "p95MaxMs": 800
+            },
+            "GET_comerciales": {
+                "p95MaxMs": 1000
+            },
+            "POST_clientes": {
+                "p95MaxMs": 1500
+            }
+        },
+        "erroresMaxPct": 1,
+        "rendimientoMinPeticionesSegundo": 5
+    },
+    "lighthouse": {
+        "rendimientoMin": 0.85,
+        "accesibilidadMin": 0.90,
+        "buenasPracticasMin": 0.90,
+        "lcpMaxMs": 2500,
+        "clsMax": 0.10,
+        "labelMin": 1,
+        "colorContrastMin": 1
+    },
+    "zap": {
+        "alertasAltasMax": 0,
+        "alertasMediasNoJustificadasMax": 0
+    },
+    "cobertura": {
+        "lineasMinPct": 90
+    }
+}
