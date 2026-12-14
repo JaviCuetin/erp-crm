@@ -111,6 +111,10 @@ if (id) {
   $('titulo').textContent = 'Editar cliente';
   try {
     const c = await obtenerCliente(id);
+    const sel = $('comercialId');
+    if (c.comercialId && ![...sel.options].some(o => o.value === String(c.comercialId))) {
+      sel.add(new Option(`Comercial id ${c.comercialId}`, c.comercialId));
+    }
     CAMPOS.forEach((k) => { $(k).value = c[k] ?? ''; });
     $('seccionContactos').hidden = false;
     await cargarContactos();
