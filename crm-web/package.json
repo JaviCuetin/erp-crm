@@ -1,0 +1,14 @@
+{
+    "name": "crm-web-pruebas",
+    "version": "1.0.0",
+    "private": true,
+    "description": "Pruebas automatizadas del apartado D del CRM",
+    "type": "module",
+    "scripts": {
+        "test": "node --test",
+        "test:informes": "node ../scripts/pruebas-unitarias.mjs"
+    },
+    "devDependencies": {
+        "c8": "10.1.3"
+    }
+}

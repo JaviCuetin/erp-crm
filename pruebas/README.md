@@ -49,3 +49,94 @@ No se introducirán resultados inventados ni se modificarán
 manualmente los informes generados.
 
 Esta declaración se actualizará conforme avance la práctica.
+## Ejercicio 2 — Pruebas unitarias y de componentes
+### Resultados del ejercicio 2
+
+Fecha de ejecución: 15/12/2026.
+
+- Pruebas unitarias: 35 superadas.
+- Pruebas de componentes: 14 superadas.
+- Total: 49 pruebas superadas y 0 fallidas.
+- Cobertura mínima exigida de líneas: 90 %.
+- Cobertura conjunta de líneas: 94,80 %.
+- Cobertura de ramas: 98,41 %.
+- Cobertura de funciones: 50 %.
+- Cobertura de logica.js: 100 %.
+- Cobertura de api.js: 91,66 %.
+- Código de salida: 0.
+
+La cobertura se limita a logica.js y api.js.
+
+Las líneas 73-87 de api.js corresponden a la parte
+no cubierta por esta ejecución. Las operaciones
+de otros apartados no se prueban exhaustivamente
+en las pruebas individuales del apartado D.
+
+Las pruebas de componentes simulan las respuestas
+HTTP mediante mocks de fetch.
+
+Se comprueba que los identificadores comerciales
+incorrectos no generan peticiones HTTP.
+
+Los informes JUnit, LCOV y HTML se generan
+automáticamente mediante npm run test:informes.
+
+Resultado de las pruebas: CORRECTO.
+
+### Herramientas utilizadas
+
+- Node.js 20.11.0.
+- npm 10.2.4.
+- Node Test Runner.
+- Node Assert.
+- c8 10.1.3.
+- Docker Compose.
+
+### Ejecución
+
+Desde el directorio `crm-web`:
+
+```bash
+npm ci
+npm run test:informes
+```
+
+El script `scripts/pruebas-unitarias.mjs` automatiza la ejecución de las pruebas, la generación de informes y la comprobación del umbral mínimo de cobertura.
+
+### Informes generados
+
+- `informes/junit.xml`: resultados de las pruebas en formato XML.
+- `informes/cobertura/lcov.info`: información de cobertura.
+- `informes/cobertura/index.html`: informe visual de cobertura.
+
+Los informes se generan automáticamente y no se incluyen en el repositorio Git.
+
+### Resultados
+
+La ejecución inicial del 15/12/2026 obtuvo 41 pruebas superadas, ningún fallo y un 94,16 % de cobertura conjunta de líneas en api.js y logica.js.
+
+Posteriormente se han añadido pruebas de validación previa a las peticiones HTTP, creación y actualización de clientes.
+
+Resultado definitivo de la ampliación: pendiente de ejecutar.
+
+### Justificación de la cobertura
+
+El objetivo mínimo es del 90 % de líneas en los archivos seleccionados.
+
+Las funciones de api.js relacionadas con otros apartados del CRM no se comprueban exhaustivamente en esta práctica individual. El informe definitivo permitirá identificar las líneas y funciones pendientes de cobertura.
+
+### Seguridad de las dependencias
+
+La auditoría inicial de npm detectó cuatro vulnerabilidades moderadas en dependencias transitivas de desarrollo relacionadas con c8, glob y minimatch.
+
+No se ha aplicado npm audit fix --force, ya que propone una actualización mayor que podría introducir incompatibilidades.
+
+Las dependencias de desarrollo, los archivos de pruebas y los archivos de configuración de npm se han excluido del empaquetado del frontend mediante .dockerignore.
+
+Se mantiene pendiente la revisión de las vulnerabilidades detectadas.
+
+### Declaración de uso de inteligencia artificial
+
+Se ha utilizado ChatGPT como herramienta de apoyo en el ejercicio 2 para separar funciones puras, diseñar casos de prueba, implementar mocks, preparar la automatización de informes, revisar la cobertura y documentar los resultados.
+
+La ejecución de las pruebas y las comprobaciones del entorno se realizan localmente sobre el proyecto del alumno.

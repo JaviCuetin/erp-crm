@@ -2,94 +2,77 @@
 // 1. IMPORTACIÓN DE MÓDULOS
 // ==================================================
 
-import { obtenerEstadisticas } from './api.js'; // Consulta las estadísticas del backend.
-import { montarLayout, esc, fmtEuro, ETAPA_LABEL } from './ui.js'; // Utilidades comunes.
+import { obtenerEstadisticas } from './api.js'; // Consulta la API REST.
+import { montarLayout, esc, ETAPA_LABEL } from './ui.js'; // Utilidades comunes.
+import { formatoKpi, serie, filtrarPipeline } from './logica.js'; // Funciones puras probadas.
 
-montarLayout('dashboard'); // Genera el menú y marca el Dashboard como página activa.
+montarLayout('dashboard'); // Genera el menú del Dashboard.
 
 
 // ==================================================
 // 2. VARIABLES GLOBALES DEL MÓDULO
 // ==================================================
 
-const colores = ['#1f4e79', '#e07b00', '#1e8e4f', '#8e44ad', '#c0392b', '#7f8c8d', '#2e86c1']; // Colores de los gráficos.
+const colores = [
+  '#1f4e79',
+  '#e07b00',
+  '#1e8e4f',
+  '#8e44ad',
+  '#c0392b',
+  '#7f8c8d',
+  '#2e86c1'
+]; // Colores de los gráficos.
 
-const charts = {}; // Objeto que almacena las instancias de Chart.js.
-
-
-// ==================================================
-// 3. FORMATEAR LOS INDICADORES KPI
-// ==================================================
-
-function formatoKpi(k) {
-
-  if (k.unidad === '€') return fmtEuro(k.valor); // Formato monetario.
-
-  if (k.unidad === '%') return `${Number(k.valor).toLocaleString('es-ES')} %`; // Formato porcentaje.
-
-  return Number(k.valor).toLocaleString('es-ES'); // Formato numérico español.
-}
+const charts = {}; // Almacena las instancias de Chart.js.
 
 
 // ==================================================
-// 4. CREAR Y ACTUALIZAR GRÁFICOS
+// 3. CREAR Y ACTUALIZAR GRÁFICOS
 // ==================================================
 
 function dibujar(id, config) {
 
-  if (charts[id]) charts[id].destroy(); // Destruye el gráfico anterior si existe.
+  if (charts[id]) charts[id].destroy(); // Destruye el gráfico anterior.
 
-  charts[id] = new Chart(document.getElementById(id), config); // Crea y almacena el nuevo gráfico.
+  charts[id] = new Chart(document.getElementById(id), config); // Crea el nuevo gráfico.
 }
 
 
 // ==================================================
-// 5. BUSCAR UNA SERIE DE DATOS
-// ==================================================
-
-function serie(stats, nombre) {
-
-  return (stats.series.find((s) => s.nombre === nombre) || { puntos: [] }).puntos;
-
-  // Busca la serie por su nombre.
-  // Si no existe, devuelve un array vacío.
-}
-
-
-// ==================================================
-// 6. CARGAR LOS DATOS DEL DASHBOARD
+// 4. CARGAR LOS DATOS DEL DASHBOARD
 // ==================================================
 
 async function cargar() {
 
-  const aviso = document.getElementById('aviso'); // Localiza el contenedor de avisos.
+  const aviso = document.getElementById('aviso'); // Contenedor de avisos.
 
   aviso.innerHTML = ''; // Elimina los avisos anteriores.
 
   try {
 
-    const stats = await obtenerEstadisticas(); // Espera la respuesta de la API REST.
+    const stats = await obtenerEstadisticas(); // Obtiene las estadísticas del backend.
 
 
     // ----------------------------------------------
-    // 6.1. GENERAR LAS TARJETAS KPI
+    // 4.1. GENERAR LAS TARJETAS KPI
     // ----------------------------------------------
 
     document.getElementById('kpis').innerHTML = stats.kpis.map((k) =>
       `<div class="kpi"><div class="valor">${esc(formatoKpi(k))}</div><div class="etiqueta">${esc(k.etiqueta)}</div></div>`).join('');
 
     // map() transforma cada KPI en una tarjeta HTML.
-    // formatoKpi() aplica el formato correspondiente.
+    // formatoKpi() aplica el formato desde logica.js.
     // esc() convierte caracteres especiales en entidades HTML.
     // join('') une todas las tarjetas.
 
 
     // ----------------------------------------------
-    // 6.2. GRÁFICO DEL PIPELINE COMERCIAL
+    // 4.2. GRÁFICO DEL PIPELINE COMERCIAL
     // ----------------------------------------------
 
-    // Las oportunidades perdidas salen del embudo (la API las sigue enviando).
-    const pipe = serie(stats, 'pipelinePorEtapa').filter((p) => p.etiqueta !== 'PERDIDA'); // Obtiene y filtra los datos del pipeline.
+    const pipe = filtrarPipeline(
+      serie(stats, 'pipelinePorEtapa')
+    ); // Obtiene la serie y excluye las oportunidades perdidas.
 
     dibujar('chartPipeline', {
 
@@ -97,28 +80,28 @@ async function cargar() {
 
       data: {
 
-        labels: pipe.map((p) => ETAPA_LABEL[p.etiqueta] || p.etiqueta), // Etiquetas de las etapas.
+        labels: pipe.map((p) => ETAPA_LABEL[p.etiqueta] || p.etiqueta),
 
         datasets: [{
           label: 'Valor (€)',
           data: pipe.map((p) => p.valor), // Importes de cada etapa.
-          backgroundColor: colores // Colores de las barras.
+          backgroundColor: colores
         }],
       },
 
       options: {
-        indexAxis: 'y', // Convierte las barras en horizontales.
-        plugins: { legend: { display: false } }, // Oculta la leyenda.
-        maintainAspectRatio: false // Permite adaptar el gráfico al contenedor.
+        indexAxis: 'y', // Barras horizontales.
+        plugins: { legend: { display: false } },
+        maintainAspectRatio: false
       },
     });
 
 
     // ----------------------------------------------
-    // 6.3. GRÁFICO DE CLIENTES POR ESTADO
+    // 4.3. GRÁFICO DE CLIENTES POR ESTADO
     // ----------------------------------------------
 
-    const estado = serie(stats, 'clientesPorEstado'); // Obtiene los clientes por estado.
+    const estado = serie(stats, 'clientesPorEstado'); // Obtiene la serie de estados.
 
     dibujar('chartEstado', {
 
@@ -126,11 +109,11 @@ async function cargar() {
 
       data: {
 
-        labels: estado.map((p) => p.etiqueta), // LEAD, ACTIVO e INACTIVO.
+        labels: estado.map((p) => p.etiqueta),
 
         datasets: [{
-          data: estado.map((p) => p.valor), // Número de clientes por estado.
-          backgroundColor: ['#e0a100', '#1e8e4f', '#c0392b'] // Amarillo, verde y rojo.
+          data: estado.map((p) => p.valor),
+          backgroundColor: ['#e0a100', '#1e8e4f', '#c0392b']
         }]
       },
 
@@ -141,10 +124,10 @@ async function cargar() {
 
 
     // ----------------------------------------------
-    // 6.4. GRÁFICO DE CLIENTES POR PROVINCIA
+    // 4.4. GRÁFICO DE CLIENTES POR PROVINCIA
     // ----------------------------------------------
 
-    const prov = serie(stats, 'clientesPorProvincia'); // Obtiene los clientes por provincia.
+    const prov = serie(stats, 'clientesPorProvincia'); // Obtiene la serie de provincias.
 
     dibujar('chartProvincia', {
 
@@ -152,11 +135,11 @@ async function cargar() {
 
       data: {
 
-        labels: prov.map((p) => p.etiqueta), // Nombres de las provincias.
+        labels: prov.map((p) => p.etiqueta),
 
         datasets: [{
           label: 'Clientes',
-          data: prov.map((p) => p.valor), // Número de clientes por provincia.
+          data: prov.map((p) => p.valor),
           backgroundColor: '#1f4e79'
         }]
       },
@@ -166,8 +149,8 @@ async function cargar() {
 
         scales: {
           y: {
-            beginAtZero: true, // El eje vertical comienza en cero.
-            ticks: { precision: 0 } // Evita mostrar marcas decimales.
+            beginAtZero: true,
+            ticks: { precision: 0 }
           }
         },
 
@@ -180,15 +163,15 @@ async function cargar() {
 
     aviso.innerHTML = `<div class="banner banner-error">${esc(e.message)}</div>`;
 
-    // Muestra un aviso si falla la petición o la representación de los datos.
+    // Muestra un aviso si falla la petición o la representación.
   }
 }
 
 
 // ==================================================
-// 7. EVENTOS E INICIALIZACIÓN
+// 5. EVENTOS E INICIALIZACIÓN
 // ==================================================
 
-document.getElementById('recargar').addEventListener('click', cargar); // Ejecuta cargar() al pulsar Actualizar.
+document.getElementById('recargar').addEventListener('click', cargar); // Botón Actualizar.
 
-cargar(); // Ejecuta la carga inicial al abrir el Dashboard.
+cargar(); // Carga inicial del Dashboard.

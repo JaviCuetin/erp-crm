@@ -271,3 +271,47 @@ herramientas de pruebas y GitHub Actions.
 
 No se registrarán como superadas pruebas que todavía
 no hayan sido ejecutadas.
+## Ampliación de casos de prueba — Ejercicio 2
+
+Durante la implementación de las pruebas automatizadas se han incorporado casos adicionales para comprobar los límites de las funciones, la construcción de peticiones HTTP y la validación previa del identificador comercial.
+
+| ID | Requisito | Entrada o condición | Resultado esperado |
+|---|---|---|---|
+| CONV13 | RN01 | Total superior al entero seguro | RangeError |
+| COM16 | RN02 | Identificador distinto al empleado recibido | 404 simulado |
+| COM17 | RN02 | Rol comercial en minúsculas | Validación correcta |
+| KPI01 | RN04 | Importe monetario | Formato en euros |
+| KPI02 | RN04 | Valor porcentual | Formato de porcentaje |
+| KPI03 | RN04 | Valor numérico | Formato numérico |
+| KPI04 | RN04 | Importe nulo | 0,00 € |
+| SERIE01 | RN04 | Serie existente | Puntos correspondientes |
+| SERIE02 | RN04 | Serie inexistente | Array vacío |
+| COMP04 | RN07 | Respuesta HTTP 500 sin JSON | Mensaje genérico de error |
+| COMP05 | RN02 | Comercial ID 0 | Error local y 0 peticiones |
+| COMP06 | RN02 | Comercial ID -1 | Error local y 0 peticiones |
+| COMP07 | RN02 | Comercial ID 2,5 | Error local y 0 peticiones |
+| COMP08 | RN02 / RN03 | Comercial válido | Una petición POST |
+| COMP09 | RN02 / RN03 | Comercial nulo | Una petición POST |
+| COMP10 | RN02 / RN03 | Actualización con comercial inválido | Error local y 0 peticiones |
+| COMP11 | RN02 / RN03 | Actualización con comercial válido | Una petición PUT |
+| COMP12 | RN02 / RN03 | Comercial omitido | Una petición POST |
+
+### Alcance de las pruebas unitarias y de componentes
+
+Las pruebas unitarias se implementan en `crm-web/test/logica.test.js` y las pruebas de componentes en `crm-web/test/componentes.test.js`.
+
+Las funciones de formato de indicadores, selección de series y filtrado del pipeline se utilizan directamente en el Dashboard.
+
+La función de validación del identificador comercial se utiliza antes de crear o actualizar clientes mediante `api.js`.
+
+Las funciones JavaScript que reproducen el cálculo de conversión y la validación completa del empleado constituyen modelos comprobables de las reglas de negocio. La implementación efectiva de estas reglas permanece en Spring Boot y debe verificarse también mediante pruebas del backend y de la API REST.
+
+Las pruebas de componentes utilizan mocks de fetch para comprobar las peticiones sin modificar la base de datos.
+
+Los casos correspondientes al ciclo de vida completo de clientes, concurrencia, rendimiento, seguridad y accesibilidad quedan pendientes de ejecución en los ejercicios posteriores.
+
+### Criterio de cobertura
+
+Se establece un mínimo del 90 % de cobertura conjunta de líneas para los archivos `logica.js` y `api.js`, excluyendo los propios archivos de pruebas.
+
+La cobertura de estos archivos no representa la cobertura completa del frontend ni del backend del CRM.

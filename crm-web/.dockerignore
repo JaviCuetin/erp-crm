@@ -1,2 +1,18 @@
+# Archivos de configuración de Docker.
 Dockerfile
 .dockerignore
+
+# Dependencias utilizadas exclusivamente para las pruebas.
+node_modules/
+
+# Pruebas automatizadas.
+test/
+
+# Archivos de configuración de npm.
+package.json
+package-lock.json
+
+# Informes de cobertura y registros.
+coverage/
+.nyc_output/
+*.log
