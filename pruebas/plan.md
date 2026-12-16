@@ -315,3 +315,30 @@ Los casos correspondientes al ciclo de vida completo de clientes, concurrencia, 
 Se establece un mínimo del 90 % de cobertura conjunta de líneas para los archivos `logica.js` y `api.js`, excluyendo los propios archivos de pruebas.
 
 La cobertura de estos archivos no representa la cobertura completa del frontend ni del backend del CRM.
+
+## Resultados de trazabilidad del ejercicio 3
+
+| Requisito | Pruebas ejecutadas | Resultado |
+|---|---|---|
+| Disponibilidad del backend | API00 | Correcto |
+| Estadísticas del CRM | API01, API02 | Correcto |
+| Listado de comerciales | API03 | Correcto |
+| Cliente inexistente | API04, CRUD05 | Correcto |
+| Identificador incorrecto | API05 | Correcto |
+| Ciclo CRUD | CRUD01-04 | Correcto |
+| Validación de datos | CRUD06, API06 | Correcto |
+| Comercial no autorizado | COM03, COM04 | Correcto |
+| Identificador comercial incorrecto | COM05, COM07, COM09 | Correcto |
+| Comercial inexistente | COM06, COM10 | Correcto |
+| NIF duplicado | CRUD07 | Correcto |
+| Carga del dashboard | DASH02 | Correcto |
+| Actualización del dashboard | DASH03 | Correcto |
+| Error de conexión | DASH04 | Correcto |
+| Concurrencia | CONC01 | Correcto |
+
+CRUD05 se verifica mediante la prueba API04.
+
+Se han ejecutado 21 pruebas correctamente y posteriormente
+63 ejecuciones mediante tres repeticiones en paralelo.
+
+No se han detectado fallos durante estas ejecuciones.

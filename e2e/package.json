@@ -1,0 +1,17 @@
+{
+  "name": "e2e",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "playwright test --config=playwright.config.cjs",
+    "test:api": "playwright test --config=playwright.config.cjs --project=api",
+    "test:web": "playwright test --config=playwright.config.cjs --project=chromium"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "@playwright/test": "^1.66.0"
+  }
+}

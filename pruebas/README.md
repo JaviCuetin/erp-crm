@@ -140,3 +140,67 @@ Se mantiene pendiente la revisión de las vulnerabilidades detectadas.
 Se ha utilizado ChatGPT como herramienta de apoyo en el ejercicio 2 para separar funciones puras, diseñar casos de prueba, implementar mocks, preparar la automatización de informes, revisar la cobertura y documentar los resultados.
 
 La ejecución de las pruebas y las comprobaciones del entorno se realizan localmente sobre el proyecto del alumno.
+
+## Ejercicio 3. Pruebas automatizadas con Playwright
+
+Fecha de ejecución: 16/12/2026.
+
+### Entorno de pruebas
+
+Se ha creado un entorno Docker independiente del CRM original,
+con su propia red, contenedores y volumen de MySQL.
+
+- Backend original: puerto 8081.
+- Frontend original: puerto 8091.
+- Backend de pruebas: puerto 18081.
+- Frontend de pruebas: puerto 18091.
+- Proyecto Docker de pruebas: crm-pruebas.
+- Volumen de pruebas: crm-pruebas_datos_test.
+
+### Resultados obtenidos
+
+| Comprobación | Resultado |
+|---|---|
+| Pruebas API | 18 correctas |
+| Pruebas de navegador | 3 correctas |
+| Total Playwright | 21/21 |
+| Repeticiones en paralelo | 63/63 |
+| Pruebas fallidas | 0 |
+| Duración inicial | 13,2 segundos |
+| Duración con repeticiones | 11,4 segundos |
+| Código de salida | 0 |
+
+### Informes generados
+
+- informes/playwright/junit.xml
+- informes/playwright/html/index.html
+- informes/playwright/resultados/
+
+### Concurrencia
+
+Se han enviado dos peticiones POST simultáneas con el mismo NIF.
+
+Una petición ha obtenido HTTP 201 y la otra HTTP 409,
+evitando la creación de clientes duplicados.
+
+La comprobación se ha superado también durante las
+tres repeticiones en paralelo.
+
+### Limitaciones
+
+RRHH utiliza datos simulados mediante stubs.
+
+Las bajas de clientes son lógicas, por lo que los registros
+generados durante las pruebas permanecen como INACTIVO
+en la base de datos aislada.
+
+### Uso de inteligencia artificial
+
+Herramienta: ChatGPT.
+
+Finalidad: asistencia en la configuración de Playwright,
+diseño de pruebas API y E2E, generación de datos de prueba,
+interpretación de resultados y resolución de incidencias.
+
+Los resultados corresponden a ejecuciones reales realizadas
+por el alumno en su entorno local.

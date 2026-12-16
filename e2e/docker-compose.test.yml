@@ -1,0 +1,87 @@
+
+# Entorno independiente para las pruebas automatizadas del CRM.
+
+services:
+
+  # ==================================================
+  # 1. BASE DE DATOS DE PRUEBAS
+  # ==================================================
+
+  crm-db:
+
+    image: mysql:8.4
+
+    environment:
+      MYSQL_DATABASE: crm
+      MYSQL_USER: erp
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Variable necesaria}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?Variable necesaria}
+
+    volumes:
+      - datos_test:/var/lib/mysql
+
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # ==================================================
+  # 2. BACKEND DE PRUEBAS
+  # ==================================================
+
+  crm-service:
+
+    build: ../crm-service
+
+    image: crm-service-pruebas:local
+
+    ports:
+      - "127.0.0.1:18081:8081"
+
+    environment:
+      SERVER_PORT: 8081
+      SPRING_DATASOURCE_URL: jdbc:mysql://crm-db:3306/crm?characterEncoding=UTF-8
+      SPRING_DATASOURCE_USERNAME: erp
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
+      CRM_STUBS_ENABLED: "true"
+      CRM_VALIDAR_COMERCIAL: "true"
+      CORS_ALLOWED_ORIGINS: http://localhost:18091
+
+    depends_on:
+      crm-db:
+        condition: service_healthy
+
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8081/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 40s
+
+  # ==================================================
+  # 3. FRONTEND DE PRUEBAS
+  # ==================================================
+
+  crm-web:
+
+    build: ../crm-web
+
+    image: crm-web-pruebas:local
+
+    ports:
+      - "127.0.0.1:18091:80"
+
+    volumes:
+      - ./config.test.js:/usr/share/nginx/html/js/config.js:ro
+
+    depends_on:
+      crm-service:
+        condition: service_healthy
+
+# ==================================================
+# 4. VOLUMEN INDEPENDIENTE
+# ==================================================
+
+volumes:
+  datos_test:
