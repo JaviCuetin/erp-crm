@@ -14,10 +14,10 @@
 
 | Ejercicio | Contenido | Estado |
 |---|---|---|
-| 1 | Plan de pruebas, casos y umbrales | Plan elaborado, pendiente de verificar trazabilidad |
-| 2 | Pruebas unitarias y de componentes | Pendiente |
-| 3 | Pruebas API y E2E con Playwright | Pendiente |
-| 4 | Carga, estrés y volumen con JMeter | Pendiente |
+| 1 | Plan de pruebas, casos y umbrales | Elaborado; trazabilidad en revisión continua |
+| 2 | Pruebas unitarias y de componentes | 49/49; cobertura 94,80 % |
+| 3 | Pruebas API y E2E con Playwright | 21/21; 63/63 repeticiones |
+| 4 | Carga, estrés y volumen con JMeter | 8 escenarios aprobados; límite real no alcanzado |
 | 5 | Seguridad con ZAP | Pendiente |
 | 6 | Rendimiento y accesibilidad | Pendiente |
 | 7 | Integración continua | Pendiente |
@@ -49,6 +49,7 @@ No se introducirán resultados inventados ni se modificarán
 manualmente los informes generados.
 
 Esta declaración se actualizará conforme avance la práctica.
+
 ## Ejercicio 2 — Pruebas unitarias y de componentes
 ### Resultados del ejercicio 2
 
@@ -117,13 +118,13 @@ La ejecución inicial del 15/12/2026 obtuvo 41 pruebas superadas, ningún fallo 
 
 Posteriormente se han añadido pruebas de validación previa a las peticiones HTTP, creación y actualización de clientes.
 
-Resultado definitivo de la ampliación: pendiente de ejecutar.
+Resultado definitivo de la ampliación: 49/49 pruebas correctas y 94,80 % de cobertura de líneas.
 
 ### Justificación de la cobertura
 
 El objetivo mínimo es del 90 % de líneas en los archivos seleccionados.
 
-Las funciones de api.js relacionadas con otros apartados del CRM no se comprueban exhaustivamente en esta práctica individual. El informe definitivo permitirá identificar las líneas y funciones pendientes de cobertura.
+Las funciones de api.js relacionadas con otros apartados del CRM no se comprueban exhaustivamente en esta práctica individual. El informe definitivo identifica las líneas 73-87 de api.js como no cubiertas.
 
 ### Seguridad de las dependencias
 
@@ -133,7 +134,7 @@ No se ha aplicado npm audit fix --force, ya que propone una actualización mayor
 
 Las dependencias de desarrollo, los archivos de pruebas y los archivos de configuración de npm se han excluido del empaquetado del frontend mediante .dockerignore.
 
-Se mantiene pendiente la revisión de las vulnerabilidades detectadas.
+La auditoría de producción (npm audit --omit=dev) no detectó vulnerabilidades. Se mantiene pendiente la revisión de las dependencias de desarrollo.
 
 ### Declaración de uso de inteligencia artificial
 
@@ -204,3 +205,22 @@ interpretación de resultados y resolución de incidencias.
 
 Los resultados corresponden a ejecuciones reales realizadas
 por el alumno en su entorno local.
+
+## Ejercicio 4. Rendimiento con JMeter
+
+Fecha: 16 y 17/12/2026. Apache JMeter 5.6.3.
+
+- Ocho escenarios: piloto, normal, punta y estrés con 20, 40, 80, 160 y 320 usuarios.
+- 22.834 peticiones correctas; 0 % de errores.
+- 320 usuarios: 197,29 peticiones/s; p95 de estadísticas 51,15 ms, comerciales 8 ms y alta de clientes 68,30 ms.
+- 8.437 clientes al finalizar; backend UP.
+- Todos los umbrales aplicables superados.
+- Comprobador validado con códigos 0 y 1 mediante una copia temporal de umbrales.
+- Primer incumplimiento real no alcanzado; requisito pendiente de completar.
+
+Documentación y reproducción: [rendimiento/README.md](../rendimiento/README.md).
+Informes generados: `informes/rendimiento/<escenario>/html/index.html`, `statistics.json`, `resultados.jtl` y `jmeter.log` (no versionados).
+
+### Uso de inteligencia artificial
+
+ChatGPT: apoyo en el diseño del JMX, generación de datos, comprobador de umbrales, resolución de incidencias XML, interpretación y documentación. Las ejecuciones y resultados son reales.

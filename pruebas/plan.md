@@ -240,13 +240,13 @@ No representan resultados de pruebas ejecutadas.
 
 | Requisito | Pruebas previstas |
 |---|---|
-| RN01 - Calcular la conversión | CONV01 a CONV12 |
-| RN02 - Validar comerciales | COM01 a COM15 |
+| RN01 - Calcular la conversión | CONV01 a CONV13 |
+| RN02 - Validar comerciales | COM01 a COM17, COMP05 a COMP12 |
 | RN03 - Gestionar clientes relacionados con comerciales | CRUD01 a CRUD07 |
-| RN04 - Obtener los KPI del CRM | API01 |
+| RN04 - Obtener los KPI del CRM | API01, API02, KPI01 a KPI04, SERIE01 y SERIE02 |
 | RN05 - Excluir PERDIDA del gráfico del pipeline | DASH01 |
-| RN06 - Actualizar Dashboard | DASH02 |
-| RN07 - Mostrar errores de la API | COMP01, COMP02, COMP03 |
+| RN06 - Actualizar Dashboard | DASH03 |
+| RN07 - Mostrar errores de la API | COMP01 a COMP04, DASH04 |
 | RN08 - Controlar peticiones simultáneas | CONC01 |
 | RN09 - Permitir orígenes CORS autorizados | CORS01, CORS02, CORS03 |
 | RN10 - Desplegar el CRM correctamente | DOCK01 |
@@ -264,7 +264,7 @@ tienen pruebas implementadas.
 
 ## 7. Resultados
 
-Pendientes de ejecución.
+Ejercicios 2 y 3 ejecutados correctamente; ejercicio 4 aprobado en el rango probado. Seguridad, accesibilidad e integración continua pendientes.
 
 Los informes serán generados automáticamente por las
 herramientas de pruebas y GitHub Actions.
@@ -308,7 +308,7 @@ Las funciones JavaScript que reproducen el cálculo de conversión y la validaci
 
 Las pruebas de componentes utilizan mocks de fetch para comprobar las peticiones sin modificar la base de datos.
 
-Los casos correspondientes al ciclo de vida completo de clientes, concurrencia, rendimiento, seguridad y accesibilidad quedan pendientes de ejecución en los ejercicios posteriores.
+El ciclo de vida y la concurrencia se han comprobado en el ejercicio 3; el rendimiento, en el ejercicio 4. Seguridad y accesibilidad quedan pendientes.
 
 ### Criterio de cobertura
 
@@ -342,3 +342,19 @@ Se han ejecutado 21 pruebas correctamente y posteriormente
 63 ejecuciones mediante tres repeticiones en paralelo.
 
 No se han detectado fallos durante estas ejecuciones.
+
+## Resultados de trazabilidad del ejercicio 4
+
+| Requisito | Evidencia | Resultado |
+|---|---|---|
+| RN10 / DOCK01 | Entorno aislado y endpoint de salud UP | Verificación manual correcta |
+| RN11 / NF01 | GET_estadisticas, p95 51,15 ms con 320 usuarios | Correcto |
+| RN11 / NF02 | GET_comerciales, p95 8 ms con 320 usuarios | Correcto |
+| RN11 / NF03 | POST_clientes, p95 68,30 ms con 320 usuarios | Correcto |
+| RN11 / NF04 | 0 errores en 22.834 muestras | Correcto |
+| RN11 / NF05 | 6,22 peticiones/s en punta; 197,29 con 320 usuarios | Correcto |
+| RN14 / NF15 | c8, cobertura de líneas 94,80 % | Correcto |
+
+NF05 se aplica a punta y estrés; no al piloto ni a la carga normal. Los valores originales de umbrales.json se mantienen. El primer incumplimiento real no se ha alcanzado; queda pendiente. CORS01-03 requieren verificar su evidencia automatizada; NF06 a NF14 se completarán en los ejercicios de accesibilidad y seguridad.
+
+Consultar [el informe de rendimiento](../rendimiento/README.md) para resultados, reproducción y limitaciones.
