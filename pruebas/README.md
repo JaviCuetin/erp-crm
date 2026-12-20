@@ -18,7 +18,7 @@
 | 2 | Pruebas unitarias y de componentes | 49/49; cobertura 94,80 % |
 | 3 | Pruebas API y E2E con Playwright | 21/21; 63/63 repeticiones |
 | 4 | Carga, estrés y volumen con JMeter | 8 escenarios aprobados; límite real no alcanzado |
-| 5 | Seguridad con ZAP | Pendiente |
+| 5 | Ejecutado; defectos detectados y documentados, correcciones pendientes
 | 6 | Rendimiento y accesibilidad | Pendiente |
 | 7 | Integración continua | Pendiente |
 | 8 | Informe consolidado automático | Pendiente |
@@ -224,3 +224,53 @@ Informes generados: `informes/rendimiento/<escenario>/html/index.html`, `statist
 ### Uso de inteligencia artificial
 
 ChatGPT: apoyo en el diseño del JMX, generación de datos, comprobador de umbrales, resolución de incidencias XML, interpretación y documentación. Las ejecuciones y resultados son reales.
+
+## Ejercicio 5. Seguridad con OWASP ZAP
+
+### Alcance
+
+Se ha analizado el frontend con zap-baseline.py y la API REST mediante zap-api-scan.py, utilizando un entorno Docker independiente del CRM original.
+
+El análisis de la API se ha limitado mediante una copia filtrada de OpenAPI a GET /api/estadisticas y GET /api/comerciales, correspondientes al paquete D. ZAP también ha explorado Actuator durante el análisis.
+
+### Informes y evidencias
+
+Los informes originales HTML y JSON se generan en informes/zap/ y no se modifican manualmente ni se versionan.
+
+La política de aceptación está definida en pruebas/seguridad/zap-reglas.tsv.
+
+El escaneo inicial utilizaba reglas WARN. La política revisada clasifica la alerta alta de Nginx como FAIL, al igual que las carencias de CSP y protección frente a clickjacking.
+
+El umbral NF13 no se cumple en el análisis inicial. NF14 tampoco se considera cumplido mientras existan alertas medias sin justificar o corregir.
+
+### Análisis de alerta 1: ausencia de Content Security Policy
+
+- Identificador: 10038.
+- Gravedad: media.
+- Riesgo: facilita el impacto de una posible inyección de contenido o scripts no autorizados.
+- Reproducción: curl -i http://localhost:18091/
+- Evidencia: HTTP 200 sin cabecera Content-Security-Policy.
+- Corrección propuesta: configurar una política CSP compatible con los scripts locales, Chart.js y las peticiones a la API del CRM.
+- Comprobación posterior: verificar la cabecera y repetir el análisis de seguridad, comprobando también que el Dashboard funciona.
+
+### Análisis de alerta 2: Spring Actuator Information Leak
+
+- Identificador: 40042.
+- Gravedad: media.
+- Riesgo: un tercero podría obtener información sobre la aplicación y sus endpoints de monitorización.
+- Reproducción: consultar /actuator, /actuator/health y /actuator/info mediante curl.
+- Evidencia: /actuator devuelve HTTP 200 y enlaces de descubrimiento; health devuelve UP e info devuelve un objeto vacío.
+- Corrección propuesta: limitar la exposición de Actuator y deshabilitar el descubrimiento cuando no resulte necesario.
+- Justificación: Docker necesita comprobar el estado de salud del backend. No se han observado datos sensibles en las respuestas comprobadas.
+
+### Hallazgo adicional: versión de Nginx
+
+ZAP ha identificado nginx/1.31.8 y ha asociado diez vulnerabilidades conocidas a esa versión: tres altas, cuatro medias y tres bajas.
+
+La versión anunciada coincide con la versión ejecutada en el contenedor. Queda pendiente comprobar los parches y actualizar a una versión corregida, conservando la evidencia inicial para el ejercicio 9.
+
+Referencia: https://nginx.org/en/security_advisories.html
+
+### Uso de inteligencia artificial
+
+Se ha utilizado ChatGPT como apoyo para configurar los análisis, interpretar riesgos, diseñar la política de reglas, reproducir las alertas y proponer correcciones. Las pruebas y sus evidencias corresponden a ejecuciones reales realizadas por el alumno.

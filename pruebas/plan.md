@@ -358,3 +358,16 @@ No se han detectado fallos durante estas ejecuciones.
 NF05 se aplica a punta y estrés; no al piloto ni a la carga normal. Los valores originales de umbrales.json se mantienen. El primer incumplimiento real no se ha alcanzado; queda pendiente. CORS01-03 requieren verificar su evidencia automatizada; NF06 a NF14 se completarán en los ejercicios de accesibilidad y seguridad.
 
 Consultar [el informe de rendimiento](../rendimiento/README.md) para resultados, reproducción y limitaciones.
+
+## Resultados de trazabilidad del ejercicio 5
+
+| Requisito | Evidencia | Resultado |
+|---|---|---|
+| RN13 / NF13 | Informe frontend.json, alerta 20020 | No cumple: alerta alta |
+| RN13 / NF14 | Informes ZAP, alertas 10038, 10020 y 40042 | Pendiente de corrección y justificación |
+| RN10 / DOCK01 | GET /actuator/health devuelve UP | Correcto |
+
+La política de seguridad revisada conserva los umbrales de aceptación establecidos inicialmente.
+
+Las correcciones y las pruebas de regresión se documentarán en el ejercicio 9. Los informes originales permanecerán sin modificar.
+
