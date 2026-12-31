@@ -274,3 +274,21 @@ Referencia: https://nginx.org/en/security_advisories.html
 ### Uso de inteligencia artificial
 
 Se ha utilizado ChatGPT como apoyo para configurar los análisis, interpretar riesgos, diseñar la política de reglas, reproducir las alertas y proponer correcciones. Las pruebas y sus evidencias corresponden a ejecuciones reales realizadas por el alumno.
+
+## Ejercicio 6. Auditoría Lighthouse
+
+- Herramienta: Lighthouse CI 0.15.1.
+- Páginas: Dashboard y formulario de clientes.
+- Tres ejecuciones por página.
+- Defecto detectado: contraste insuficiente del texto.
+- Solución experimental: cambiar #6b7a89 por #526171.
+- Accesibilidad Dashboard: 94 a 100.
+- Accesibilidad formulario: 95 a 100.
+- Rendimiento mediano: 100 en ambas páginas.
+- Buenas prácticas: 96 en ambas páginas.
+- Contraste: 6 de 6 comprobaciones superadas.
+- Código de salida final: 0.
+- Informes originales: informes/lighthouse-antes.
+- Informes posteriores: informes/lighthouse.
+- La corrección se aplicó únicamente al contenedor de pruebas.
+- Queda pendiente incorporar la corrección definitiva.
