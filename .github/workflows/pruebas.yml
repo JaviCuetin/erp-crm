@@ -1,0 +1,273 @@
+name: Pruebas automatizadas CRM - Boni
+
+on:
+  push:
+    branches:
+      - feature/boni-pruebas-automatizadas
+
+  pull_request:
+    branches:
+      - develop
+      - main
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pruebas-crm-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pruebas:
+    if: github.event_name != 'pull_request' || github.head_ref == 'feature/boni-pruebas-automatizadas'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      # 1. Descargar el proyecto
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      # 2. Preparar Node.js
+      - name: Preparar Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: |
+            crm-web/package-lock.json
+            e2e/package-lock.json
+            lighthouse/package-lock.json
+
+      # 3. Preparar Java para JMeter
+      - name: Preparar Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      # 4. Preparar el entorno aislado
+      - name: Configurar entorno de pruebas
+        run: |
+          mkdir -p informes
+          db_password=$(openssl rand -hex 16)
+          root_password=$(openssl rand -hex 16)
+          echo "::add-mask::$db_password"
+          echo "::add-mask::$root_password"
+          echo "DB_PASSWORD=$db_password" >> "$GITHUB_ENV"
+          echo "DB_ROOT_PASSWORD=$root_password" >> "$GITHUB_ENV"
+
+      # 5. Arrancar Docker
+      - name: Iniciar CRM de pruebas
+        id: docker
+        continue-on-error: true
+        run: |
+          docker compose -p crm-pruebas \
+            -f e2e/docker-compose.test.yml \
+            up -d --build --wait
+          curl -fsS http://localhost:18081/actuator/health
+          curl -fsS http://localhost:18091/ -o /dev/null
+
+      # 6. Pruebas unitarias y cobertura
+      - name: Pruebas unitarias
+        id: unitarias
+        continue-on-error: true
+        run: |
+          npm ci --prefix crm-web
+          npm --prefix crm-web run test:informes
+
+      # 7. Pruebas E2E y API
+      - name: Playwright
+        id: playwright
+        if: steps.docker.outcome == 'success'
+        continue-on-error: true
+        working-directory: e2e
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          npm test
+
+      # 8. Rendimiento
+      - name: JMeter
+        id: jmeter
+        if: steps.docker.outcome == 'success'
+        continue-on-error: true
+        run: |
+          archivo=apache-jmeter-5.6.3.tgz
+          origen=https://archive.apache.org/dist/jmeter/binaries
+
+          curl -fsSL "$origen/$archivo" -o "/tmp/$archivo"
+          curl -fsSL "$origen/$archivo.sha512" -o "/tmp/$archivo.sha512"
+
+          esperado=$(grep -Eo '[a-fA-F0-9]{128}' "/tmp/$archivo.sha512" | head -1)
+          obtenido=$(sha512sum "/tmp/$archivo" | cut -d' ' -f1)
+          test "${esperado,,}" = "$obtenido"
+
+          tar -xzf "/tmp/$archivo" -C /tmp
+
+          mkdir -p informes/rendimiento/punta
+
+          node rendimiento/generar-datos.mjs
+
+          /tmp/apache-jmeter-5.6.3/bin/jmeter \
+            -n \
+            -t "$PWD/rendimiento/crm-d.jmx" \
+            -Jhost=localhost \
+            -Jpuerto=18081 \
+            -Jusuarios=10 \
+            -Jduracion=60 \
+            -Jrampa=10 \
+            "-Jcsv=$PWD/informes/rendimiento/clientes.csv" \
+            -l informes/rendimiento/punta/resultados.jtl \
+            -j informes/rendimiento/punta/jmeter.log \
+            -e -o informes/rendimiento/punta/html
+
+          node scripts/comprobar-rendimiento.mjs punta
+
+      # 9. Seguridad
+      - name: OWASP ZAP
+        id: zap
+        if: steps.docker.outcome == 'success'
+        continue-on-error: true
+        run: |
+          mkdir -p informes/zap
+          chmod a+w informes/zap
+
+          awk -F '\t' 'BEGIN{OFS="\t"} $1~/^[0-9]+$/ {print $1,$2,$3}' \
+            pruebas/seguridad/zap-reglas.tsv \
+            > informes/zap/zap-reglas.tsv
+
+          curl -fsS http://localhost:18081/v3/api-docs \
+            -o informes/zap/openapi.json
+
+          jq '
+            .servers = [{"url":"http://crm-service:8081"}]
+            | .paths |= with_entries(
+                select(.key == "/api/estadisticas"
+                or .key == "/api/comerciales")
+              )
+            | .paths |= map_values({"get": .get})
+            | del(.paths[].get.servers)
+          ' informes/zap/openapi.json \
+            > informes/zap/openapi-d.json
+
+          fallo=0
+
+          codigo=0
+          docker run --rm \
+            --network crm-pruebas_default \
+            -v "$PWD/informes/zap:/zap/wrk:rw" \
+            ghcr.io/zaproxy/zaproxy:stable \
+            zap-baseline.py \
+            -t http://crm-web:80/ \
+            -m 1 \
+            -c zap-reglas.tsv \
+            -r frontend.html \
+            -J frontend.json || codigo=$?
+
+          echo "ZAP frontend: $codigo"
+          if [ "$codigo" -ne 0 ] && [ "$codigo" -ne 2 ]; then
+            fallo=1
+          fi
+
+          codigo=0
+          docker run --rm \
+            --network crm-pruebas_default \
+            -v "$PWD/informes/zap:/zap/wrk:rw" \
+            ghcr.io/zaproxy/zaproxy:stable \
+            zap-api-scan.py \
+            -t /zap/wrk/openapi-d.json \
+            -f openapi \
+            -c zap-reglas.tsv \
+            -r api.html \
+            -J api.json || codigo=$?
+
+          echo "ZAP API: $codigo"
+          if [ "$codigo" -ne 0 ] && [ "$codigo" -ne 2 ]; then
+            fallo=1
+          fi
+
+          for informe in frontend api; do
+            jq -e --arg ambito "$informe" '
+              (.site | length > 0) and
+              ([.site[].alerts[] |
+                select(
+                  (.riskcode | tonumber) >= 3 or
+                  ((.riskcode | tonumber) == 2 and
+                  ($ambito != "api" or
+                  (.pluginid | tostring) != "40042"))
+                )] | length == 0)
+            ' "informes/zap/$informe.json" || fallo=1
+          done
+
+          exit "$fallo"
+
+      # 10. Accesibilidad
+      - name: Lighthouse
+        id: lighthouse
+        if: steps.docker.outcome == 'success'
+        continue-on-error: true
+        working-directory: lighthouse
+        run: |
+          npm ci
+          npx lhci collect --config=lighthouserc.json
+
+          codigo=0
+          npx lhci assert --config=lighthouserc.json || codigo=$?
+
+          npx lhci upload --config=lighthouserc.json
+
+          exit "$codigo"
+
+      # 11. Detener los servicios de pruebas
+      - name: Detener Docker
+        if: always()
+        run: |
+          docker compose -p crm-pruebas \
+            -f e2e/docker-compose.test.yml down -v
+
+      # 12. Conservar los informes
+      - name: Publicar informes
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: informes-crm-${{ github.run_number }}
+          path: informes/
+          retention-days: 7
+
+      # 13. Resultado global
+      - name: Resultado final
+        if: always()
+        env:
+          DOCKER: ${{ steps.docker.outcome }}
+          UNITARIAS: ${{ steps.unitarias.outcome }}
+          PLAYWRIGHT: ${{ steps.playwright.outcome }}
+          JMETER: ${{ steps.jmeter.outcome }}
+          ZAP: ${{ steps.zap.outcome }}
+          LIGHTHOUSE: ${{ steps.lighthouse.outcome }}
+        run: |
+          echo "## Resultados CRM" >> "$GITHUB_STEP_SUMMARY"
+          echo "| Prueba | Resultado |" >> "$GITHUB_STEP_SUMMARY"
+          echo "|---|---|" >> "$GITHUB_STEP_SUMMARY"
+
+          fallo=0
+
+          for prueba in DOCKER UNITARIAS PLAYWRIGHT JMETER ZAP LIGHTHOUSE; do
+            resultado="${!prueba}"
+
+            if [ "$resultado" = "success" ]; then
+              estado="PASS"
+            else
+              estado="FAIL ($resultado)"
+              fallo=1
+            fi
+
+            echo "$prueba: $estado"
+            echo "| $prueba | $estado |" >> "$GITHUB_STEP_SUMMARY"
+          done
+
+          exit "$fallo"

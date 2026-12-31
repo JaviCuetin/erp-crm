@@ -71,3 +71,4 @@ node_modules/
 
 informes/
 # Excluye los informes generados por las herramientas de pruebas.
+/lighthouse/.lighthouseci/
