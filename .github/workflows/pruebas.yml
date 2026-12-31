@@ -164,7 +164,7 @@ jobs:
             ghcr.io/zaproxy/zaproxy:stable \
             zap-baseline.py \
             -t http://crm-web:80/ \
-            -m 1 \
+            -m 2 -j \
             -c zap-reglas.tsv \
             -r frontend.html \
             -J frontend.json || codigo=$?
@@ -271,3 +271,48 @@ jobs:
           done
 
           exit "$fallo"
+
+  resumen:
+    name: Informe consolidado
+    needs: pruebas
+    if: ${{ !cancelled() && needs.pruebas.result != 'skipped' }}
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Preparar Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+
+      - name: Descargar informes
+        uses: actions/download-artifact@v5
+        continue-on-error: true
+        with:
+          name: informes-crm-${{ github.run_number }}
+          path: informes
+
+      - name: Generar informe consolidado
+        env:
+          CI_RESULTADO: ${{ needs.pruebas.result }}
+        run: |
+          codigo=0
+          node scripts/resumen.mjs || codigo=$?
+
+          if [ -f informes/resumen.md ]; then
+            cat informes/resumen.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+          exit "$codigo"
+
+      - name: Publicar informe consolidado
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: informe-consolidado-${{ github.run_number }}
+          path: informes/
+          retention-days: 7

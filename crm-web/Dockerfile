@@ -1,13 +1,13 @@
+# Imagen de Nginx con las vulnerabilidades detectadas corregidas.
+FROM nginx:1.31.9-alpine
 
-# ==================================================
-# DOCKERFILE DEL FRONTEND CRM
-# ==================================================
-
-# Utiliza la imagen oficial de Nginx basada en Alpine Linux.
-FROM nginx:alpine
-
-# Copia los archivos del frontend al directorio web de Nginx.
+# Copia los archivos del frontend.
 COPY . /usr/share/nginx/html
 
-# Declara el puerto 80 como puerto HTTP del contenedor.
+# Incorpora la configuracion de seguridad.
+COPY nginx-security.conf /etc/nginx/conf.d/00-security.conf
+
+# Evita publicar el archivo de configuracion.
+RUN rm -f /usr/share/nginx/html/nginx-security.conf
+
 EXPOSE 80
